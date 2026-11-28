@@ -21,6 +21,11 @@ jobs:
       - run: php scripts/link_plutoc.php clang
       - run: php scripts/link_shared.php clang
       - run: php scripts/link_static.php
+      - name: Ensure files exist
+        uses: andstor/file-existence-action@v3
+        with:
+          files: "src/pluto, src/plutoc, src/libpluto.so, src/libplutostatic.a"
+          fail: true
       - uses: actions/upload-artifact@v7
         with:
           name: "Linux (X64)"
@@ -32,6 +37,8 @@ jobs:
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
       - run: php scripts/bundle_deb.php
+      - name: Ensure files exist
+        run: ls pluto.*.deb
       - uses: actions/upload-artifact@v7
         with:
           name: "Linux (X64) - .deb Package"
@@ -45,6 +52,11 @@ jobs:
       - run: php scripts/link_plutoc.php clang
       - run: php scripts/link_shared.php clang
       - run: php scripts/link_static.php
+      - name: Ensure files exist
+        uses: andstor/file-existence-action@v3
+        with:
+          files: "src/pluto, src/plutoc, src/libpluto.so, src/libplutostatic.a"
+          fail: true
       - uses: actions/upload-artifact@v7
         with:
           name: "Linux (ARM64)"
@@ -56,6 +68,8 @@ jobs:
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
       - run: php scripts/bundle_deb.php
+      - name: Ensure files exist
+        run: ls pluto.*.deb
       - uses: actions/upload-artifact@v7
         with:
           name: "Linux (ARM64) - .deb Package"
@@ -69,6 +83,11 @@ jobs:
       - run: php scripts/link_plutoc.php clang
       - run: php scripts/link_shared.php clang
       - run: php scripts/link_static.php
+      - name: Ensure files exist
+        uses: andstor/file-existence-action@v3
+        with:
+          files: "src/pluto, src/plutoc, src/pluto.dylib, src/libplutostatic.a"
+          fail: true
       - uses: actions/upload-artifact@v7
         with:
           name: "MacOS (X64)"
@@ -89,6 +108,11 @@ jobs:
       - run: php scripts/link_plutoc.php clang
       - run: php scripts/link_shared.php clang
       - run: php scripts/link_static.php
+      - name: Ensure files exist
+        uses: andstor/file-existence-action@v3
+        with:
+          files: "src/pluto, src/plutoc, src/pluto.dylib, src/libplutostatic.a"
+          fail: true
       - uses: actions/upload-artifact@v7
         with:
           name: "MacOS (ARM64)"
@@ -117,12 +141,12 @@ jobs:
           name: "Windows (X64) Chocolatey Package"
           path: plutolang/*.nupkg
       - run: php scripts/make_dll.php clang --dont-build-soup-again
+      - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib, src/README.txt"
           fail: true
-      - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
         with:
           name: "Windows (X64)"
@@ -144,12 +168,12 @@ jobs:
       - run: src/pluto.exe testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
       - run: php scripts/make_dll.php clang --dont-build-soup-again
+      - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib, src/README.txt"
           fail: true
-      - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
         with:
           name: "Windows (ARM64)"
@@ -187,6 +211,11 @@ jobs:
           npm run test
         working-directory: bindings
       - run: cp bindings/libpluto-wrapper.mjs libpluto-wrapper.mjs && cp bindings/libpluto-wrapper.d.mts libpluto-wrapper.d.mts
+      - name: Ensure files exist
+        uses: andstor/file-existence-action@v3
+        with:
+          files: "pluto.js, pluto.wasm, libpluto.js, libpluto.wasm, libpluto-wrapper.mjs, libpluto-wrapper.d.mts"
+          fail: true
       - uses: actions/upload-artifact@v7
         with:
           name: WASM
