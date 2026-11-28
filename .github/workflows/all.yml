@@ -128,7 +128,7 @@ jobs:
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/libplutostatic.a, src/libpluto.dll, src/libpluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
           fail: true
       - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
@@ -137,9 +137,9 @@ jobs:
           path: |
             src/pluto.exe
             src/plutoc.exe
-            src/libplutostatic.a
-            src/libpluto.dll
-            src/libpluto.lib
+            src/plutostatic.lib
+            src/pluto.dll
+            src/pluto.lib
             src/README.txt
   windows-arm64:
     runs-on: windows-11-arm
@@ -155,7 +155,7 @@ jobs:
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/libplutostatic.a, src/libpluto.dll, src/libpluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
           fail: true
       - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
@@ -164,9 +164,9 @@ jobs:
           path: |
             src/pluto.exe
             src/plutoc.exe
-            src/libplutostatic.a
-            src/libpluto.dll
-            src/libpluto.lib
+            src/plutostatic.lib
+            src/pluto.dll
+            src/pluto.lib
             src/README.txt
   makefile:
     runs-on: ubuntu-latest
