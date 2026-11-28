@@ -28,7 +28,7 @@ jobs:
             src/pluto
             src/plutoc
             src/libpluto.so
-            src/libplutostatic.a
+            src/plutostatic.a
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
       - run: php scripts/bundle_deb.php
@@ -52,7 +52,7 @@ jobs:
             src/pluto
             src/plutoc
             src/libpluto.so
-            src/libplutostatic.a
+            src/plutostatic.a
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
       - run: php scripts/bundle_deb.php
@@ -76,7 +76,7 @@ jobs:
             src/pluto
             src/plutoc
             src/pluto.dylib
-            src/libplutostatic.a
+            src/plutostatic.a
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
   macos-arm64:
@@ -96,7 +96,7 @@ jobs:
             src/pluto
             src/plutoc
             src/pluto.dylib
-            src/libplutostatic.a
+            src/plutostatic.a
       - run: src/pluto testes/_driver.pluto
       - run: src/pluto testes/bench/_stdlib.pluto
   windows-x64:
@@ -120,7 +120,7 @@ jobs:
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/libplutostatic.a, src/libpluto.dll, src/libpluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
           fail: true
       - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
@@ -129,7 +129,7 @@ jobs:
           path: |
             src/pluto.exe
             src/plutoc.exe
-            src/libplutostatic.a
+            src/plutostatic.lib
             src/libpluto.dll
             src/libpluto.lib
             src/README.txt
@@ -147,7 +147,7 @@ jobs:
       - name: Ensure files exist
         uses: andstor/file-existence-action@v3
         with:
-          files: "src/pluto.exe, src/plutoc.exe, src/libplutostatic.a, src/libpluto.dll, src/libpluto.lib"
+          files: "src/pluto.exe, src/plutoc.exe, src/plutostatic.lib, src/pluto.dll, src/pluto.lib"
           fail: true
       - run: copy .github/workflows/windows-zip-readme.txt src/README.txt
       - uses: actions/upload-artifact@v7
@@ -156,9 +156,9 @@ jobs:
           path: |
             src/pluto.exe
             src/plutoc.exe
-            src/libplutostatic.a
-            src/libpluto.dll
-            src/libpluto.lib
+            src/plutostatic.lib
+            src/pluto.dll
+            src/pluto.lib
             src/README.txt
   makefile:
     runs-on: ubuntu-latest
