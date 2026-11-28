@@ -13,7 +13,7 @@ function build_soup()
 	if (!$soup_already_built)
 	{
 		echo ">>> Building Soup\n";
-		passthru("php ".__DIR__."/../src/vendor/Soup/build_lib.php ".escapeshellarg($argv[1]));
+		passthru("php ".__DIR__."/../src/vendor/Soup/build_lib.php ".escapeshellarg($argv[1])." --keep-objects");
 	}
 
 	echo ">>> Compiling Pluto\n";
