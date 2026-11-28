@@ -242,13 +242,13 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib (LTO)|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='plutoc|Win32'">
     <LinkIncremental>false</LinkIncremental>
@@ -284,25 +284,25 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib (LTO)|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib|ARM64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib (LTO)|ARM64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto</TargetName>
+    <TargetName>plutostatic</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='plutoc|x64'">
     <LinkIncremental>false</LinkIncremental>
