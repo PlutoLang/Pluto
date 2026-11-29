@@ -1,7 +1,5 @@
 #include "sha512.hpp"
 
-#include <cstring> // memcpy
-
 #include "Endian.hpp"
 
 /*
@@ -59,7 +57,6 @@ NAMESPACE_SOUP
 		  0x431d67c49c100d4cULL, 0x4cc5d4becb3e42b6ULL, 0x597f299cfc657e2aULL, 0x5fcb6fab3ad6faecULL, 0x6c44198c4a475817ULL };
 
 	static constexpr size_t MESSAGE_SCHEDULE_LEN = 80;
-	static constexpr size_t WORKING_VAR_LEN = 8;
 
 #define Ch(x,y,z) ((x&y)^(~x&z))
 #define Maj(x,y,z) ((x&y)^(x&z)^(y&z))
@@ -68,6 +65,11 @@ NAMESPACE_SOUP
 #define Sig1(x) ((RotR(x, 14))^(RotR(x,18))^(RotR(x, 41)))
 #define sig0(x) (RotR(x, 1)^RotR(x,8)^(x>>7))
 #define sig1(x) (RotR(x, 19)^RotR(x,61)^(x>>6))
+
+#define ROUND(a,b,c,d,e,f,g,h,j,w) do { \
+    uint64_t t1 = h + Sig1(e) + Ch(e,f,g) + k[j] + w[j]; \
+    uint64_t t2 = Sig0(a) + Maj(a,b,c); \
+    d += t1; h = t1 + t2; } while (false)
 
 	sha512::State::State() noexcept
 	{
@@ -88,7 +90,7 @@ NAMESPACE_SOUP
 		uint64_t w[MESSAGE_SCHEDULE_LEN];
 		for (size_t i = 0; i != BLOCK_BYTES / 8; ++i)
 		{
-			w[i] = Endianness::invert(reinterpret_cast<const uint64_t*>(buffer)[i]);
+			w[i] = Endianness::toBig(reinterpret_cast<const uint64_t*>(buffer)[i]);
 		}
 		for (size_t j = 16; j != MESSAGE_SCHEDULE_LEN; ++j)
 		{
@@ -96,31 +98,37 @@ NAMESPACE_SOUP
 		}
 
 		// Initialise the working variables
-		uint64_t* const h = this->state;
-		uint64_t s[WORKING_VAR_LEN];
-		memcpy(s, h, WORKING_VAR_LEN * sizeof(uint64_t));
+		uint64_t s0 = this->state[0];
+		uint64_t s1 = this->state[1];
+		uint64_t s2 = this->state[2];
+		uint64_t s3 = this->state[3];
+		uint64_t s4 = this->state[4];
+		uint64_t s5 = this->state[5];
+		uint64_t s6 = this->state[6];
+		uint64_t s7 = this->state[7];
 
 		// Compression
-		for (size_t j = 0; j != MESSAGE_SCHEDULE_LEN; ++j)
+		for (size_t j = 0; j != MESSAGE_SCHEDULE_LEN; j += 8)
 		{
-			uint64_t temp1 = s[7] + Sig1(s[4]) + Ch(s[4], s[5], s[6]) + k[j] + w[j];
-			uint64_t temp2 = Sig0(s[0]) + Maj(s[0], s[1], s[2]);
-
-			s[7] = s[6];
-			s[6] = s[5];
-			s[5] = s[4];
-			s[4] = s[3] + temp1;
-			s[3] = s[2];
-			s[2] = s[1];
-			s[1] = s[0];
-			s[0] = temp1 + temp2;
+			ROUND(s0, s1, s2, s3, s4, s5, s6, s7, j + 0, w);
+			ROUND(s7, s0, s1, s2, s3, s4, s5, s6, j + 1, w);
+			ROUND(s6, s7, s0, s1, s2, s3, s4, s5, j + 2, w);
+			ROUND(s5, s6, s7, s0, s1, s2, s3, s4, j + 3, w);
+			ROUND(s4, s5, s6, s7, s0, s1, s2, s3, j + 4, w);
+			ROUND(s3, s4, s5, s6, s7, s0, s1, s2, j + 5, w);
+			ROUND(s2, s3, s4, s5, s6, s7, s0, s1, j + 6, w);
+			ROUND(s1, s2, s3, s4, s5, s6, s7, s0, j + 7, w);
 		}
 
 		// Compute the intermediate hash values
-		for (size_t j = 0; j != WORKING_VAR_LEN; ++j)
-		{
-			h[j] += s[j];
-		}
+		this->state[0] += s0;
+		this->state[1] += s1;
+		this->state[2] += s2;
+		this->state[3] += s3;
+		this->state[4] += s4;
+		this->state[5] += s5;
+		this->state[6] += s6;
+		this->state[7] += s7;
 	}
 
 	void sha512::State::finalise() noexcept

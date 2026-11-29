@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 #include "fwd.hpp"
 
@@ -32,20 +33,19 @@ NAMESPACE_SOUP
 
 	/*
 	 * Takes image pixel data in raw RGB8.8.8 format and writes a PNG file to a byte output stream.
+	 * The scanlines are buffered and compressed with deflate::compress once the last pixel has been written.
 	 */
 	class TinyPngOut
 	{
 	private:
 		const uint32_t width;
 		const uint32_t height;
-		uint32_t lineSize;  // Measured in bytes, equal to (width * 3 + 1)
 		Writer& output;
-		uint32_t positionX;      // Next byte index in current line
-		uint32_t positionY;      // Line index of next byte
-		uint32_t uncompRemain;   // Number of uncompressed bytes remaining
-		uint16_t deflateFilled;  // Bytes filled in the current block (0 <= n < DEFLATE_MAX_BLOCK_SIZE)
-		uint32_t crc;    // Primarily for IDAT chunk
-		uint32_t adler;  // For DEFLATE data within IDAT
+		const uint_fast8_t compression_level;
+		uint32_t lineSize;   // Measured in bytes, equal to (width * 3 + 1)
+		uint32_t positionX;  // Next byte index in current line
+		uint32_t positionY;  // Line index of next byte
+		std::string raw;     // Filtered scanlines (uncompressed IDAT data), buffered until the image is complete
 
 	public:
 		/*
@@ -53,7 +53,7 @@ NAMESPACE_SOUP
 		 * TinyPngOut will leave the output stream still open once it finishes writing the PNG file data.
 		 * Throws an exception if the dimensions exceed certain limits (e.g. w * h > 700 million).
 		 */
-		explicit TinyPngOut(uint32_t w, uint32_t h, Writer& out);
+		explicit TinyPngOut(uint32_t w, uint32_t h, Writer& out, uint_fast8_t compression_level/*0..9*/ = 6);
 		TinyPngOut(const TinyPngOut& other) = delete;
 		TinyPngOut(TinyPngOut&& other) = default;
 
@@ -61,8 +61,7 @@ NAMESPACE_SOUP
 		void write(const uint8_t* pixels, size_t count);
 
 	private:
-		void updateCrc(const uint8_t* data, size_t size);
-		void updateAdler(const uint8_t* data, size_t size);
+		void finish();
 
 		template <size_t N>
 		void write(const uint8_t(&data)[N])
@@ -71,7 +70,5 @@ NAMESPACE_SOUP
 		}
 
 		static void putBigUint32(uint32_t val, uint8_t arr[4]);
-
-		static constexpr uint16_t DEFLATE_MAX_BLOCK_SIZE = UINT16_C(65535);
 	};
 }

@@ -770,6 +770,7 @@
     <ClCompile Include="src\vendor\Soup\soup\LexemeParser.cpp" />
     <ClCompile Include="src\vendor\Soup\soup\log.cpp" />
     <ClCompile Include="src\vendor\Soup\soup\lookup3.cpp" />
+    <ClCompile Include="src\vendor\Soup\soup\Lz77Compressor.cpp" />
     <ClCompile Include="src\vendor\Soup\soup\lzf.cpp" />
     <ClCompile Include="src\vendor\Soup\soup\MacAddr.cpp" />
     <ClCompile Include="src\vendor\Soup\soup\md5.cpp" />

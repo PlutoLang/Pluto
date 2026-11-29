@@ -9,7 +9,6 @@
 #include "crc32.hpp"
 #include "Endian.hpp"
 #include "huffman.hpp"
-#include "Lz77Compressor.hpp"
 #include "memory.hpp" // construct_at
 #include "MemoryRefReader.hpp"
 #include "StringWriter.hpp"
@@ -219,7 +218,7 @@ NAMESPACE_SOUP
 		[[nodiscard]] const uint8_t* getInBlockEnd() noexcept { return this->in_block_end_; };
 		[[nodiscard]] const uint8_t* getInBlockStart() noexcept { return this->in_block_start_; };
 	};
-	static_assert(sizeof(deflate::Context) >= sizeof(DeflateBitReader));
+	static_assert(sizeof(deflate::DecompressionContext) >= sizeof(DeflateBitReader));
 	static_assert(std::is_trivially_destructible_v<DeflateBitReader>);
 
 	constexpr auto kMaxSymbols = 288;
@@ -941,7 +940,7 @@ NAMESPACE_SOUP
 		bool final_block;
 		do
 		{
-			unsigned int block_result = decompressBlock(reinterpret_cast<Context&>(br), out, current_out_offset, max_decompressed_size, final_block);
+			unsigned int block_result = decompressBlock(reinterpret_cast<DecompressionContext&>(br), out, current_out_offset, max_decompressed_size, final_block);
 			SOUP_IF_UNLIKELY (block_result == -1)
 			{
 				return -1;
@@ -1018,12 +1017,12 @@ NAMESPACE_SOUP
 		return (current_compressed_data - (unsigned char*)compressed_data);
 	}
 
-	void deflate::initContext(Context& ctx, const uint8_t* compressed_data, size_t compressed_data_size) noexcept
+	void deflate::initDecompressionContext(DecompressionContext& ctx, const uint8_t* compressed_data, size_t compressed_data_size) noexcept
 	{
 		soup::construct_at<DeflateBitReader>(reinterpret_cast<DeflateBitReader*>(&ctx), compressed_data, compressed_data + compressed_data_size);
 	}
 
-	unsigned int deflate::decompressBlock(Context& ctx, uint8_t* out, size_t current_out_offset, size_t max_decompressed_size, bool& final_block) noexcept
+	unsigned int deflate::decompressBlock(DecompressionContext& ctx, uint8_t* out, size_t current_out_offset, size_t max_decompressed_size, bool& final_block) noexcept
 	{
 		auto& br = reinterpret_cast<DeflateBitReader&>(ctx);
 		final_block = br.getBits(1);
@@ -1047,8 +1046,8 @@ NAMESPACE_SOUP
 
 	std::string deflate::decompressZeroTerminated(const std::string& data) SOUP_EXCAL
 	{
-		Context ctx;
-		initContext(ctx, reinterpret_cast<const uint8_t*>(data.data()), data.size());
+		DecompressionContext ctx;
+		initDecompressionContext(ctx, reinterpret_cast<const uint8_t*>(data.data()), data.size());
 		const size_t max_decompressed_size = getMaxDecompressedSize(data.data(), data.size());
 		std::string out(max_decompressed_size, '\0'); // excal
 		size_t current_out_offset = 0;
@@ -1068,18 +1067,21 @@ NAMESPACE_SOUP
 
 	std::string deflate::compress(const void* data, size_t size, uint_fast8_t level, WrapperType wt)
 	{
-		auto compressed = compressRaw(data, size, level, wt);
-		if (compressed.size() > encodeUncompressed_size(size, wt))
+		SOUP_IF_LIKELY (level != 0)
 		{
-			// Well, that was a waste.
-			compressed = encodeUncompressed(data, size, wt);
+			auto compressed = compressRaw(data, size, level, wt);
+			SOUP_IF_LIKELY (compressed.size() < encodeUncompressed_size(size, wt))
+			{
+				return compressed;
+			}
 		}
-		return compressed;
+		return encodeUncompressed(data, size, wt);
 	}
 
 	std::string deflate::compressRaw(const void* data, size_t size, uint_fast8_t level, WrapperType wt)
 	{
-		const std::string encoded = Lz77Compressor::compress(reinterpret_cast<const uint8_t*>(data), size, level);
+		Lz77Compressor c(level);
+		const std::string encoded = c.compress(static_cast<const uint8_t*>(data), size);
 
 		StringWriter sw;
 		if (wt == WT_ZLIB)
@@ -1214,7 +1216,7 @@ NAMESPACE_SOUP
 
 	void deflate::writeGzipFooter(Writer& w, const void* uncompressed_data, size_t uncompressed_size)
 	{
-		uint32_t dw = crc32::hash(reinterpret_cast<const uint8_t*>(uncompressed_data), uncompressed_size);
+		uint32_t dw = crc32::hash(static_cast<const uint8_t*>(uncompressed_data), uncompressed_size);
 		w.u32_le(dw);
 		dw = static_cast<uint32_t>(uncompressed_size);
 		w.u32_le(dw);
@@ -1269,7 +1271,17 @@ NAMESPACE_SOUP
 		BitWriter bw(&w);
 		writeDynamicHuffmanHeader(bw, lengths, litlen_size, dist_size, bfinal);
 		writeHuffmanBody(bw, data, size, litlen_lengths, litlen_codes, dist_lengths, dist_codes);
-		bw.finishByte();
+		if (bfinal)
+		{
+			bw.finishByte();
+		}
+		else
+		{
+			bw.b(false); // BFINAL
+			bw.u8(2, 0); // BTYPE = 00 (store)
+			bw.finishByte();
+			uint32_t v = 0xffff'0000; w.u32_le(v);
+		}
 	}
 
 	void deflate::encodeStatic(Writer& w, const void* data, size_t size, bool bfinal)
@@ -1314,9 +1326,19 @@ NAMESPACE_SOUP
 
 		BitWriter bw(&w);
 		bw.b(bfinal); // BFINAL
-		bw.t(2, 1); // BTYPE = 01 (static huffman)
+		bw.u8(2, 1); // BTYPE = 01 (static huffman)
 		writeHuffmanBody(bw, data, size, litlen_lengths, litlen_codes, dist_lengths, dist_codes);
-		bw.finishByte();
+		if (bfinal)
+		{
+			bw.finishByte();
+		}
+		else
+		{
+			bw.b(false); // BFINAL
+			bw.u8(2, 0); // BTYPE = 00 (store)
+			bw.finishByte();
+			uint32_t v = 0xffff'0000; w.u32_le(v);
+		}
 	}
 
 	uint32_t deflate::encodeLengthDistancePair(uint_fast16_t length, uint_fast16_t distance) noexcept
@@ -1534,20 +1556,31 @@ NAMESPACE_SOUP
 		memcpy(out, block_data, block_size); out += block_size;
 		if (wt == WT_ZLIB)
 		{
-			*reinterpret_cast<uint32_t*>(out) = Endianness::toNetwork(adler32::hash(data, size)); out += 4;
+			*reinterpret_cast<uint32_t*>(out) = Endianness::toBig(adler32::hash(data, size)); out += 4;
 		}
 		else if (wt == WT_GZIP)
 		{
-			if constexpr (ENDIAN_NATIVE == ENDIAN_LITTLE)
-			{
-				*reinterpret_cast<uint32_t*>(out) = crc32::hash(reinterpret_cast<const uint8_t*>(data), size); out += 4;
-				*reinterpret_cast<uint32_t*>(out) = static_cast<uint32_t>(size); out += 4;
-			}
-			else
-			{
-				*reinterpret_cast<uint32_t*>(out) = Endianness::invert(crc32::hash(reinterpret_cast<const uint8_t*>(data), size)); out += 4;
-				*reinterpret_cast<uint32_t*>(out) = Endianness::invert(static_cast<uint32_t>(size)); out += 4;
-			}
+			*reinterpret_cast<uint32_t*>(out) = Endianness::toLittle(crc32::hash(reinterpret_cast<const uint8_t*>(data), size)); out += 4;
+			*reinterpret_cast<uint32_t*>(out) = Endianness::toLittle(static_cast<uint32_t>(size)); out += 4;
 		}
+	}
+
+	std::string deflate::CompressionContext::compressBlock(const void* data, size_t size, bool bfinal)
+	{
+		const size_t i = buf.size();
+		buf.append(static_cast<const char*>(data), size);
+		const std::string encoded = compressor.compress(reinterpret_cast<const uint8_t*>(buf.data()), buf.size(), i);
+
+		//std::cout << "deflate::CompressionContext::compressBlock: encoded=" << string::bin2hex(encoded) << "\n";
+
+		StringWriter dynamic_sw, static_sw;
+		deflate::encodeDynamic(dynamic_sw, encoded.data(), encoded.size(), bfinal);
+		deflate::encodeStatic(static_sw, encoded.data(), encoded.size(), bfinal);
+
+		if (dynamic_sw.data.size() > static_sw.data.size())
+		{
+			SOUP_MOVE_RETURN(static_sw.data);
+		}
+		SOUP_MOVE_RETURN(dynamic_sw.data);
 	}
 }

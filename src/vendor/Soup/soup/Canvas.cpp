@@ -632,16 +632,16 @@ NAMESPACE_SOUP
 		return str;
 	}
 
-	std::string Canvas::toPng() const
+	std::string Canvas::toPng(uint_fast8_t compression_level) const
 	{
 		StringWriter sw;
-		toPng(sw);
+		toPng(sw, compression_level);
 		return sw.data;
 	}
 
-	void Canvas::toPng(Writer& w) const
+	void Canvas::toPng(Writer& w, uint_fast8_t compression_level) const
 	{
-		TinyPngOut po(width, height, w);
+		TinyPngOut po(width, height, w, compression_level);
 		po.write(pixels.data(), pixels.size());
 	}
 
