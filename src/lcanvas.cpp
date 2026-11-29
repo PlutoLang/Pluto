@@ -137,7 +137,9 @@ static int canvas_tobmp (lua_State* L) {
 }
 
 static int canvas_topng (lua_State* L) {
-  pluto_pushstring(L, checkcanvas(L, 1)->toPng());
+  const auto c = checkcanvas(L, 1);
+  const uint_fast8_t compression_level = luaL_optinteger(L, 2, 6) & 0xff;
+  pluto_pushstring(L, checkcanvas(L, 1)->toPng(compression_level));
   return 1;
 }
 
