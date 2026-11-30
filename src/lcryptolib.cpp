@@ -1137,7 +1137,7 @@ static int l_compress (lua_State *L) {
       lua_pushlstring(L, static_cast<char*>(buffer), compressed_size);
       return 1;
     }
-    return luaL_error(L, "failed to compress string");
+    return luaL_error(L, "compression failed");
   }
 
   soup::deflate::WrapperType wt = soup::deflate::WT_DEFLATE;
@@ -1159,7 +1159,17 @@ static int l_compress (lua_State *L) {
     plutoS_commit(L, out, out_size);
   }
   else {
-    pluto_pushstring(L, soup::deflate::compress(data, size, level, wt));
+    bool err = false;
+    try {
+      pluto_pushstring(L, soup::deflate::compress(data, size, level, wt));
+    }
+    catch (const std::exception&) {
+      plutoL_preperror(L, "compression failed");
+      err = true;
+    }
+    if (l_unlikely(err)) {
+      lua_error(L);
+    }
   }
   return 1;
 }
