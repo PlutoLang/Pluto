@@ -43,6 +43,14 @@ static int canvas_bmp (lua_State *L) {
   return 1;
 }
 
+static int canvas_png (lua_State *L) {
+  size_t size;
+  const char *data = luaL_checklstring(L, 1, &size);
+  soup::MemoryRefReader r(data, size);
+  pushcanvas(L, soup::Canvas::fromPng(r));
+  return 1;
+}
+
 static int canvas_qrcode (lua_State *L) {
   size_t size;
   const char *data = luaL_checklstring(L, 1, &size);
@@ -151,6 +159,7 @@ static int canvas_tobwstring(lua_State* L) {
 static const luaL_Reg funcs_canvas[] = {
   {"new", canvas_new},
   {"bmp", canvas_bmp},
+  {"png", canvas_png},
   {"qrcode", canvas_qrcode},
   {"get", canvas_get},
   {"set", canvas_set},
