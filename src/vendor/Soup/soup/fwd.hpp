@@ -77,7 +77,7 @@ NAMESPACE_SOUP
 
 	// io.stream
 	class Reader;
-	class StringReader;
+	class MemoryRefReader;
 	class Writer;
 	class StringWriter;
 

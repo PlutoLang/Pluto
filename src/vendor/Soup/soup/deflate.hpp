@@ -7,6 +7,7 @@
 #include "base.hpp"
 #include "fwd.hpp" // BitWriter, Writer
 #include "Lz77Compressor.hpp"
+#include "MemoryBitReader.hpp"
 
 NAMESPACE_SOUP
 {
@@ -55,11 +56,18 @@ NAMESPACE_SOUP
 
 		// stream decompression API
 
-		struct DecompressionContext
+		struct DecompressionContext : public MemoryBitReader
 		{
-			void* _[5];
+			DecompressionContext(const void* data, size_t size) noexcept
+				: MemoryBitReader(data, size)
+			{
+			}
+
+			DecompressionContext(const uint8_t* in_block, const uint8_t* in_block_end) noexcept
+				: DecompressionContext(in_block, in_block_end - in_block)
+			{
+			}
 		};
-		static void initDecompressionContext(DecompressionContext& ctx, const uint8_t* compressed_data, size_t compressed_data_size) noexcept;
 		static unsigned int decompressBlock(DecompressionContext& ctx, uint8_t out[/*max_decompressed_size*/], size_t current_out_offset, size_t max_decompressed_size, /*out*/ bool& final_block) noexcept; // Returns bytes written to 'out' or -1 on error. When processing multiple related blocks (same sliding window), adjust 'current_out_offset', NOT 'out' or 'max_decompressed_size'!
 
 		[[nodiscard]] static std::string decompressZeroTerminated(const std::string& data) SOUP_EXCAL; // For RFC7692-style data where instead of the "final block" bit, an empty block signals the end.
@@ -83,20 +91,20 @@ NAMESPACE_SOUP
 		[[nodiscard]] static std::string compressRaw(const void* data, size_t size, uint_fast8_t level/*1..9*/ = 6, WrapperType wt = WT_DEFLATE);
 
 		// Not very good compared to deflate::compress or even lzf::compress
-		[[nodiscard]] static std::string compressHuffman(const std::string& data, WrapperType wt = WT_DEFLATE) { return compressHuffman(reinterpret_cast<const uint8_t*>(data.data()), data.size(), wt); }
-		[[nodiscard]] static std::string compressHuffman(const uint8_t* data, size_t size, WrapperType wt = WT_DEFLATE);
+		[[nodiscard]] static std::string compressHuffman(const std::string& data, WrapperType wt = WT_DEFLATE) SOUP_EXCAL { return compressHuffman(reinterpret_cast<const uint8_t*>(data.data()), data.size(), wt); }
+		[[nodiscard]] static std::string compressHuffman(const uint8_t* data, size_t size, WrapperType wt = WT_DEFLATE) SOUP_EXCAL;
 
-		static void writeZlibHeader(StringWriter& sw);
-		static void writeGzipHeader(StringWriter& sw);
-		static void writeZlibFooter(Writer& w, const void* uncompressed_data, size_t uncompressed_size);
-		static void writeGzipFooter(Writer& w, const void* uncompressed_data, size_t uncompressed_size);
+		static void writeZlibHeader(StringWriter& sw) noexcept;
+		static void writeGzipHeader(StringWriter& sw) noexcept;
+		static void writeZlibFooter(Writer& w, const void* uncompressed_data, size_t uncompressed_size) noexcept;
+		static void writeGzipFooter(Writer& w, const void* uncompressed_data, size_t uncompressed_size) noexcept;
 
 		// The input format is specific to Soup; an array of u64_dyn_bp of either a byte value (0..255) or an encoded length-distance pair (see encodeLengthDistancePair).
 		static void encodeDynamic(Writer& w, const void* data, size_t size, bool bfinal = true);
-		static void encodeStatic(Writer& w, const void* data, size_t size, bool bfinal = true);
+		static void encodeStatic(Writer& w, const void* data, size_t size, bool bfinal = true) noexcept;
 		[[nodiscard]] static uint32_t encodeLengthDistancePair(uint_fast16_t length, uint_fast16_t distance) noexcept; // length must be 3..258 and distance must be 1..32768
-		static void writeDynamicHuffmanHeader(BitWriter& bw, uint8_t lengths[/*litlen_size+dist_size*/], uint_fast16_t litlen_size /*257..286*/, uint_fast16_t dist_size /*1..32*/, bool bfinal);
-		static void writeHuffmanBody(BitWriter& bw, const void* data, size_t size, const uint8_t litlen_lengths[], const uint16_t litlen_codes[], const uint8_t dist_lengths[], const uint16_t dist_codes[]);
+		static void writeDynamicHuffmanHeader(BitWriter& bw, uint8_t lengths[/*litlen_size+dist_size*/], uint_fast16_t litlen_size /*257..286*/, uint_fast16_t dist_size /*1..32*/, bool bfinal) SOUP_EXCAL;
+		static void writeHuffmanBody(BitWriter& bw, const void* data, size_t size, const uint8_t litlen_lengths[], const uint16_t litlen_codes[], const uint8_t dist_lengths[], const uint16_t dist_codes[]) noexcept;
 
 		[[nodiscard]] static std::string encodeUncompressed(const void* data, size_t size, WrapperType wt = WT_DEFLATE) SOUP_EXCAL;
 		[[nodiscard]] static constexpr size_t encodeUncompressed_size(size_t size, WrapperType wt = WT_DEFLATE) noexcept;

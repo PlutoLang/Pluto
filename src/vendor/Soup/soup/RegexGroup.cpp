@@ -115,17 +115,17 @@ NAMESPACE_SOUP
 					a.constraints.emplace_back(std::move(upC));
 					continue;
 				}
-				else if (*s.it == 'd')
+				else if (*s.it == 'd' || *s.it == 'D')
 				{
-					auto upC = soup::make_unique<RegexRangeConstraint>(RegexRangeConstraint::digits);
+					auto upC = soup::make_unique<RegexRangeConstraint>(RegexRangeConstraint::digits, *s.it == 'D');
 					success_transitions.setTransitionTo(upC.get());
 					success_transitions.emplace(&upC->success_transition);
 					a.constraints.emplace_back(std::move(upC));
 					continue;
 				}
-				else if (*s.it == 's')
+				else if (*s.it == 's' || *s.it == 'S')
 				{
-					auto upC = soup::make_unique<RegexRangeConstraint>(RegexRangeConstraint::whitespace);
+					auto upC = soup::make_unique<RegexRangeConstraint>(RegexRangeConstraint::whitespace, *s.it == 'S');
 					success_transitions.setTransitionTo(upC.get());
 					success_transitions.emplace(&upC->success_transition);
 					a.constraints.emplace_back(std::move(upC));
@@ -869,7 +869,7 @@ NAMESPACE_SOUP
 			else if (s.hasFlag(RE_INSENSITIVE) && string::lower_char(*s.it) != string::upper_char(*s.it))
 			{
 				const char arr[] = { string::lower_char(*s.it), string::upper_char(*s.it) };
-				upC = soup::make_unique<RegexRangeConstraint>(arr);
+				upC = soup::make_unique<RegexRangeConstraint>(arr, false);
 			}
 			else
 			{

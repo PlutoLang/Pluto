@@ -19,12 +19,12 @@ NAMESPACE_SOUP
 
 		Canvas() noexcept = default;
 
-		Canvas(unsigned int size)
+		Canvas(unsigned int size) SOUP_EXCAL
 			: Canvas(size, size)
 		{
 		}
 
-		Canvas(unsigned int width, unsigned int height)
+		Canvas(unsigned int width, unsigned int height) SOUP_EXCAL
 			: width(width), height(height)
 		{
 			pixels.resize(width * height);
@@ -69,7 +69,8 @@ NAMESPACE_SOUP
 		[[nodiscard]] static char16_t downsampleChunkToChar(uint8_t chunkset) noexcept;
 
 	public:
-		[[nodiscard]] static Canvas fromBmp(Reader& r);
+		[[nodiscard]] static Canvas fromBmp(Reader& r) SOUP_EXCAL;
+		[[nodiscard]] static Canvas fromPng(Reader& r) SOUP_EXCAL;
 
 		[[nodiscard]] std::string toSvg(unsigned int scale = 1) const;
 		[[nodiscard]] std::string toPng(uint_fast8_t compression_level/*0..9*/ = 6) const;

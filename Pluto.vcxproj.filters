@@ -325,9 +325,6 @@
     <ClCompile Include="src\vendor\Soup\soup\Canvas.cpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClCompile>
-    <ClCompile Include="src\vendor\Soup\soup\TinyPngOut.cpp">
-      <Filter>vendor\Soup\soup</Filter>
-    </ClCompile>
     <ClCompile Include="src\vendor\Soup\soup\RasterFont.cpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClCompile>
@@ -789,9 +786,6 @@
     <ClInclude Include="src\vendor\Soup\soup\StringLiteral.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
-    <ClInclude Include="src\vendor\Soup\soup\StringReader.hpp">
-      <Filter>vendor\Soup\soup</Filter>
-    </ClInclude>
     <ClInclude Include="src\vendor\Soup\soup\StringRefWriter.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
@@ -1110,9 +1104,6 @@
     <ClInclude Include="src\vendor\Soup\soup\console.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
-    <ClInclude Include="src\vendor\Soup\soup\TinyPngOut.hpp">
-      <Filter>vendor\Soup\soup</Filter>
-    </ClInclude>
     <ClInclude Include="src\vendor\Soup\soup\QrCode.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
@@ -1267,6 +1258,12 @@
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
     <ClInclude Include="src\vendor\Soup\soup\Lz77Compressor.hpp">
+      <Filter>vendor\Soup\soup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\Soup\soup\BitReaderBase.hpp">
+      <Filter>vendor\Soup\soup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vendor\Soup\soup\MemoryBitReader.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
   </ItemGroup>

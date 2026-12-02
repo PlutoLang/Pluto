@@ -196,10 +196,10 @@ NAMESPACE_SOUP
 		const auto first_byte_value_bits = (byte_length < 8) * (8 - byte_length);
 		const auto first_byte_prefix_bits = byte_length - 1;
 
-		const auto subbits = (byte_length >= 2) * (byte_length - 1);
-		const uint64_t submask = ((1u << subbits) - 1u);
-		uint64_t w = v - bitutil::parallelDeposit(submask, 0x102040810204080ull);
-
+		const auto biasbits = (byte_length >= 2) * (byte_length - 1);
+		const uint64_t biasmask = ((1u << biasbits) - 1u);
+		const auto bias = bitutil::parallelDeposit(biasmask, 0x102040810204080ull);
+		uint64_t w = v - bias;
 		uint8_t first_byte = (0xff << (8 - first_byte_prefix_bits)) | (w & ((1 << first_byte_value_bits) - 1));
 		bool res = u8(first_byte);
 		w >>= first_byte_value_bits;

@@ -128,7 +128,7 @@ NAMESPACE_SOUP
 			v = static_cast<uint8_t>((v >> 4) | (v << 4));
 			return v;
 		}
-		[[nodiscard]] static uint16_t reverse(uint16_t v)
+		[[nodiscard]] static uint16_t reverse(uint16_t v) noexcept
 		{
 			v = static_cast<uint16_t>(((v >> 1) & 0x5555) | ((v & 0x5555) << 1));
 			v = static_cast<uint16_t>(((v >> 2) & 0x3333) | ((v & 0x3333) << 2));
@@ -136,7 +136,7 @@ NAMESPACE_SOUP
 			v = static_cast<uint16_t>((v >> 8) | (v << 8));
 			return v;
 		}
-		[[nodiscard]] static uint32_t reverse(uint32_t v)
+		[[nodiscard]] static uint32_t reverse(uint32_t v) noexcept
 		{
 			v = ((v >> 1) & 0x55555555) | ((v & 0x55555555) << 1);
 			v = ((v >> 2) & 0x33333333) | ((v & 0x33333333) << 2);
@@ -146,7 +146,7 @@ NAMESPACE_SOUP
 			return v;
 		}
 		template <typename T>
-		[[nodiscard]] static T reverse(T v, uint_fast8_t bits)
+		[[nodiscard]] static T reverse(T v, uint_fast8_t bits) noexcept
 		{
 			T res = 0;
 			for (uint_fast8_t i = 0; i != bits; ++i)

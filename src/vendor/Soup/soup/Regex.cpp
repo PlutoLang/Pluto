@@ -85,7 +85,12 @@ NAMESPACE_SOUP
 		while (m.c != nullptr)
 		{
 #if REGEX_DEBUG_MATCH
-			std::cout << m.c->toString();
+			{
+				std::string str;
+				uint16_t flags;
+				m.c->toString(str, flags);
+				std::cout << str;
+			}
 			if (m.c->group && !m.c->group->isNonCapturing())
 			{
 				std::cout << " (g " << m.c->group->index << ")";

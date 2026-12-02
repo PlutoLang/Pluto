@@ -13,7 +13,7 @@ NAMESPACE_SOUP
 		uint16_t buffer = 0;
 		uint8_t bit_idx = 0;
 
-		BitWriter(Writer* w)
+		BitWriter(Writer* w) noexcept
 			: w(w)
 		{
 		}
@@ -28,16 +28,25 @@ NAMESPACE_SOUP
 			return bit_idx == 0;
 		}
 
-		bool finishByte()
+		[[nodiscard]] size_t getBitPosition() const noexcept
 		{
-			uint8_t byte = buffer & 0xff;
-			buffer = 0;
-			bit_idx = 0;
-			return w->u8(byte);
+			return w->getPosition() * 8 + bit_idx;
+		}
+
+		bool finishByte() noexcept
+		{
+			if (!isByteAligned())
+			{
+				uint8_t byte = buffer & 0xff;
+				buffer = 0;
+				bit_idx = 0;
+				return w->u8(byte);
+			}
+			return true;
 		}
 
 	protected:
-		bool commitByte()
+		bool commitByte() noexcept
 		{
 			uint8_t byte = buffer & 0xff;
 			buffer >>= 8;
@@ -47,11 +56,11 @@ NAMESPACE_SOUP
 
 	public:
 		template <typename T>
-		bool t(uint8_t bits, T val)
+		bool t(uint8_t bits, T val) noexcept
 		{
 			while (bits > 8)
 			{
-				if (!u8(bits, val & 0xff))
+				if (!u8(8, val & 0xff))
 				{
 					return false;
 				}
@@ -61,21 +70,17 @@ NAMESPACE_SOUP
 			return u8(bits, static_cast<uint8_t>(val));
 		}
 
-		bool b(bool val)
+		bool b(bool val) noexcept
 		{
 			buffer |= (val << bit_idx);
 			++bit_idx;
 			return bit_idx != 8 || commitByte();
 		}
 
-		bool u8(uint8_t bits, uint8_t val)
+		bool u8(uint8_t bits, uint8_t val) noexcept
 		{
-			if (bits > 8)
-			{
-				bits = 8;
-			}
+			SOUP_ASSUME(bits <= 8);
 			val &= ((1 << bits) - 1);
-
 			buffer |= (static_cast<uint16_t>(val) << bit_idx);
 			bit_idx += bits;
 			return bit_idx < 8 || commitByte();
