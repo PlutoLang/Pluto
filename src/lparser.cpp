@@ -6007,7 +6007,7 @@ static void usestat (LexState *ls) {
 
     /* catch stupid stuff */
     if (is_all && enable)
-      throw_warn(ls, "'pluto_use *' is a bad idea because future Pluto versions may add keywords that will break your script", "consider using 'pluto_use \"0.8.0\"' instead", line, WT_BAD_PRACTICE);
+      throw_warn(ls, "'pluto_use *' is a bad idea because future Pluto versions may add keywords that will break your script", "consider using 'pluto_use \"0.6.0\"' instead", line, WT_BAD_PRACTICE);
     if (is_version && !enable)
       throwerr(ls, "'pluto_use <version>' is not valid for disabling tokens", "did you mean 'pluto_use * = false'?");
 
