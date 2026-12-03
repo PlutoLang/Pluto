@@ -1437,7 +1437,40 @@ static int str_format (lua_State *L) {
         }
         case 'b': {  /* [Pluto] binary */
           lua_Unsigned n = luaL_checkinteger(L, arg);
+          const char *spec = form + 1;  /* skip '%' */
+          bool altform = false;
+          bool zeropad = false;
+          while (true) {  /* parse flags */
+            if (*spec == '#') {
+              altform = true;
+              ++spec;
+            }
+            else if (*spec == '0') {
+              zeropad = true;
+              ++spec;
+            }
+            else break;
+          }
+          int width = 0;
+          if (*spec != '0') {  /* a width cannot start with '0' */
+            if (isdigit(cast_uchar(*spec))) {
+              width = *spec++ - '0';
+              if (isdigit(cast_uchar(*spec))) {
+                width *= 10;
+                width += *spec++ - '0';
+                /* (2 digits at most) */
+              }
+            }
+          }
+          if (*spec != 'b')  /* did not go to the end? */
+            luaL_error(L, "invalid conversion specification: '%s'", form);
           auto str = soup::string::binary(n);
+          if (altform) {
+            str.insert(0, "0b");
+          }
+          if (str.size() < width) {
+            str.insert((altform && zeropad) ? 2 : 0, width - str.size(), zeropad ? '0' : ' ');
+          }
           luaL_addlstring(&b, str.data(), str.size());
           break;
         }

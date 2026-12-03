@@ -2260,6 +2260,10 @@ do
 
     assert(string.format("%Q", "a\xffb") == "\"a\\255b\"")
     assert(string.format("%b %o %d %x", 69, 69, 69, 69) == "1000101 105 69 45")
+    assert(string.format("%#b %#o %#x", 69, 69, 69) == "0b1000101 0105 0x45")
+    assert("%0#10b %0#10x":format(1, 1) == "0b00000001 0x00000001")
+    assert("%010b %010x":format(1, 1) == "0000000001 0000000001")
+    assert("%#10b %#10x":format(1, 1) == "       0b1        0x1")
 end
 do
     assert("XYZ":tohex(false, false) == "58595a")
