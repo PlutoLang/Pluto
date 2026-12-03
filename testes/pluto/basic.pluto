@@ -4468,6 +4468,10 @@ do
     -- Superfluous tokens after pluto_use annotation are ignored
     assert(load[[--@pluto_use * = false   Some comment here
     return true]]() == true)
+
+    -- pluto_use enabled tokens cannot be disabled by the parser/used as a name
+    assert(not load("pluto_use switch; switch = true"))
+    assert(not load("pluto_use \"0.2.0\"; switch = true"))
 end
 
 print "Testing compile-time conditionals."
