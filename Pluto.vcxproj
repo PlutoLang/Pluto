@@ -236,7 +236,7 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto (c abi)</TargetName>
+    <TargetName>pluto</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib|Win32'">
     <LinkIncremental>false</LinkIncremental>
@@ -272,13 +272,13 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto (c abi)</TargetName>
+    <TargetName>pluto</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='dll|ARM64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>out\$(Configuration) $(Platform)\</OutDir>
     <IntDir>int\$(Configuration) $(Platform)\</IntDir>
-    <TargetName>pluto (c abi)</TargetName>
+    <TargetName>pluto</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='static lib|x64'">
     <LinkIncremental>false</LinkIncremental>
