@@ -19,7 +19,7 @@ NAMESPACE_SOUP
 		UniquePtr<dnsHttpResolver> http_resolver;
 
 		dnsSmartLookupTask(const dnsSmartResolver& resolv, dnsType qtype, const std::string& name)
-			: resolv_wr(&resolv), qtype(qtype), name(name), subtask(resolv.subresolver->makeLookupTask(qtype, name))
+			: resolv_wr(resolv), qtype(qtype), name(name), subtask(resolv.subresolver->makeLookupTask(qtype, name))
 		{
 		}
 

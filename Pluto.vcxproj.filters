@@ -1266,6 +1266,9 @@
     <ClInclude Include="src\vendor\Soup\soup\MemoryBitReader.hpp">
       <Filter>vendor\Soup\soup</Filter>
     </ClInclude>
+    <ClInclude Include="src\vendor\Soup\soup\cursed.hpp">
+      <Filter>vendor\Soup\soup</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="vendor">

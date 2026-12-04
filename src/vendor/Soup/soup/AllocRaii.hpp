@@ -35,11 +35,12 @@ NAMESPACE_SOUP
 			}
 		}
 
-		void operator=(AllocRaii&& b) noexcept
+		AllocRaii& operator=(AllocRaii&& b) noexcept
 		{
 			release();
 			addr = b.addr;
 			b.addr = nullptr;
+			return *this;
 		}
 
 		operator bool() const noexcept

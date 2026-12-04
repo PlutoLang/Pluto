@@ -230,3 +230,6 @@ template <typename T> SOUP_FORCEINLINE void SOUP_UNUSED(T&&) {}
 #elif defined(__GNUC__)
 #pragma GCC diagnostic warning "-Wimplicit-fallthrough"
 #endif
+
+// Clang warns about offsetof on non-standard layout which makes no sense to me so let's just reinvent the offsetof wheel...
+#define SOUP_OFFSETOF(c, m) reinterpret_cast<uintptr_t>(&reinterpret_cast<c*>(0)->m)

@@ -18,10 +18,11 @@ NAMESPACE_SOUP
 			b.setMovedAway();
 		}
 
-		void operator=(PrimitiveRaii&& b) noexcept
+		PrimitiveRaii& operator=(PrimitiveRaii&& b) noexcept
 		{
 			IntStruct<T>::data = b.data;
 			b.setMovedAway();
+			return *this;
 		}
 
 		void setMovedAway() noexcept

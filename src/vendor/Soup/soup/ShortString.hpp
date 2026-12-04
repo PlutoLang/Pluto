@@ -34,20 +34,23 @@ NAMESPACE_SOUP
 			operator=(b);
 		}
 
-		void operator =(const std::string& b) noexcept
+		ShortString& operator =(const std::string& b) noexcept
 		{
 			operator=(b.c_str());
+			return *this;
 		}
 
-		void operator =(const char* b) noexcept
+		ShortString& operator =(const char* b) noexcept
 		{
 			SOUP_DEBUG_ASSERT(strlen(b) <= S);
 			strncpy(data(), b, S);
+			return *this;
 		}
 
-		void operator =(const ShortString<S>& b) noexcept
+		ShortString& operator =(const ShortString<S>& b) noexcept
 		{
 			strncpy(data(), b.data(), S);
+			return *this;
 		}
 
 		[[nodiscard]] char* data() noexcept

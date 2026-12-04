@@ -65,7 +65,7 @@ NAMESPACE_SOUP
 	public:
 		~Socket() noexcept;
 
-		void operator =(const Socket&) = delete;
+		Socket& operator =(const Socket&) = delete;
 
 		Socket& operator =(Socket&& b) noexcept = default;
 

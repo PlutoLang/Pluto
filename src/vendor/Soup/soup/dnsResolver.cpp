@@ -24,7 +24,7 @@ NAMESPACE_SOUP
 		std::string name;
 
 		dnsAsyncExecTask(const dnsResolver& resolv, dnsType qtype, const std::string& name)
-			: resolv(&resolv), qtype(qtype), name(name)
+			: resolv(resolv), qtype(qtype), name(name)
 		{
 		}
 

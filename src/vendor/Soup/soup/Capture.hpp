@@ -89,38 +89,42 @@ NAMESPACE_SOUP
 		}
 
 	public:
-		void operator =(const Capture&) = delete;
+		Capture& operator =(const Capture&) = delete;
 
-		void operator =(Capture&& b) noexcept
+		Capture& operator =(Capture&& b) noexcept
 		{
 			free();
 			data = b.data;
 			deleter = b.deleter;
 			b.forget();
+			return *this;
 		}
 
 		template <typename T, SOUP_RESTRICT(!std::is_pointer_v<std::remove_reference_t<T>>)>
-		void operator =(const T& v) SOUP_EXCAL
+		Capture& operator =(const T& v) SOUP_EXCAL
 		{
 			free();
 			data = new std::remove_reference_t<T>(v);
 			deleter = &deleter_impl<std::remove_reference_t<T>>;
+			return *this;
 		}
 
 		template <typename T, SOUP_RESTRICT(!std::is_pointer_v<std::remove_reference_t<T>>)>
-		void operator =(T&& v) SOUP_EXCAL
+		Capture& operator =(T&& v) SOUP_EXCAL
 		{
 			free();
 			data = new std::remove_reference_t<T>(std::move(v));
 			deleter = &deleter_impl<std::remove_reference_t<T>>;
+			return *this;
 		}
 
 		template <typename T, SOUP_RESTRICT(std::is_pointer_v<std::remove_reference_t<T>>)>
-		void operator =(T v) noexcept
+		Capture& operator =(T v) noexcept
 		{
 			free();
 			data = v;
 			deleter = nullptr;
+			return *this;
 		}
 
 		[[nodiscard]] operator bool() const noexcept

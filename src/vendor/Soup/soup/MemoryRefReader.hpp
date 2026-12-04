@@ -39,9 +39,10 @@ NAMESPACE_SOUP
 		}
 
 		template <typename T, SOUP_RESTRICT(!std::is_pointer_v<T>)>
-		void operator =(const T& t) noexcept
+		MemoryRefReader& operator =(const T& t) noexcept
 		{
 			setData(t.data(), t.size());
+			return *this;
 		}
 
 		bool hasMore() noexcept final

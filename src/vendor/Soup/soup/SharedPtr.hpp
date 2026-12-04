@@ -147,7 +147,7 @@ NAMESPACE_SOUP
 			b.data = nullptr;
 		}
 
-		void operator=(const SharedPtr<T>& b) noexcept
+		SharedPtr& operator=(const SharedPtr<T>& b) noexcept
 		{
 			Data* const prev_data = this->data.load();
 			Data* const new_data = b.data.load();
@@ -163,9 +163,10 @@ NAMESPACE_SOUP
 #endif
 				prev_data->decref();
 			}
+			return *this;
 		}
 
-		void operator=(SharedPtr<T>&& b) noexcept
+		SharedPtr& operator=(SharedPtr<T>&& b) noexcept
 		{
 			Data* const prev_data = this->data.load();
 			this->data = b.data.load();
@@ -177,6 +178,7 @@ NAMESPACE_SOUP
 #endif
 				prev_data->decref();
 			}
+			return *this;
 		}
 
 		~SharedPtr() noexcept

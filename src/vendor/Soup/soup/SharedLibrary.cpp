@@ -23,11 +23,12 @@ NAMESPACE_SOUP
 		unload();
 	}
 
-	void SharedLibrary::operator=(SharedLibrary&& b) noexcept
+	SharedLibrary& SharedLibrary::operator=(SharedLibrary&& b) noexcept
 	{
 		unload();
 		handle = b.handle;
 		b.forget();
+		return *this;
 	}
 
 	bool SharedLibrary::isLoaded() const noexcept

@@ -56,7 +56,7 @@ NAMESPACE_SOUP
 			free();
 		}
 
-		void operator=(const IntVector<T, AllocatorT>& b) SOUP_EXCAL
+		IntVector& operator=(const IntVector<T, AllocatorT>& b) SOUP_EXCAL
 		{
 			if (m_capacity < b.m_size)
 			{
@@ -67,10 +67,11 @@ NAMESPACE_SOUP
 
 			m_size = b.m_size;
 			memcpy(m_data, b.m_data, m_size * sizeof(T));
+			return *this;
 		}
 
 		template <typename OtherAllocatorT>
-		void operator=(const IntVector<T, OtherAllocatorT>& b) SOUP_EXCAL
+		IntVector& operator=(const IntVector<T, OtherAllocatorT>& b) SOUP_EXCAL
 		{
 			if (m_capacity < b.m_size)
 			{
@@ -81,9 +82,10 @@ NAMESPACE_SOUP
 
 			m_size = b.m_size;
 			memcpy(m_data, b.m_data, m_size * sizeof(T));
+			return *this;
 		}
 
-		void operator=(IntVector<T, AllocatorT>&& b) noexcept
+		IntVector& operator=(IntVector<T, AllocatorT>&& b) noexcept
 		{
 			free();
 
@@ -94,6 +96,7 @@ NAMESPACE_SOUP
 			b.m_data = nullptr;
 			b.m_capacity = 0;
 			b.m_size = 0;
+			return *this;
 		}
 
 		[[nodiscard]] constexpr size_t size() const noexcept

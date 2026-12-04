@@ -21,9 +21,10 @@ NAMESPACE_SOUP
 		{
 		}
 
-		constexpr void operator =(IntT val) noexcept
+		constexpr IntStruct& operator =(IntT val) noexcept
 		{
 			data = val;
+			return *this;
 		}
 
 		constexpr operator IntT& () noexcept
