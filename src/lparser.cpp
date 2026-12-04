@@ -4592,25 +4592,28 @@ static BinOpr subexpr (LexState *ls, expdesc *v, int limit, tdn_t *nprop, TypeHi
         flags &= ~E_WALRUS;
         flags |= E_OR_KILLED_WALRUS;
       }
+      auto bpos = luaX_getpos(ls);
       nextop = subexpr(ls, &v2, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);
       luaK_posfix(ls->fs, op, v, &v2, line);
       if (canchainopr(op) && canchainopr(nextop)) {
         while (true) {
           op = nextop;
-          if (v2.k == VNONRELOC && ls->fs->freereg == v2.u.reg) {
-            ls->fs->freereg++;
-          }
           luaX_next(ls);  /* skip operator */
-          /* to generate 'a < b < c': 'a < b' is in `v`. 'b' is in `v2`. 'c' can be read from lexer state. */
+          /* to generate 'a < b < c': result of 'a < b' is in `v`. lexer is at 'c' but we need to emit 'and b <' first. */
+          const auto cpos = luaX_getpos(ls);
           luaK_infix(ls->fs, OPR_AND, v);
           expdesc v3;
           luaK_infix(ls->fs, op, &v2);
+          luaX_setpos(ls, bpos);
+          subexpr(ls, &v2, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);  /* b */
+          luaX_setpos(ls, cpos);
           nextop = subexpr(ls, &v3, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);
           luaK_posfix(ls->fs, op, &v2, &v3, line);
           luaK_posfix(ls->fs, OPR_AND, v, &v2, line);
           if (!canchainopr(nextop))
             break;
           v2 = v3;
+          bpos = cpos;
         }
       }
     }

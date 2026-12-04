@@ -4784,6 +4784,18 @@ do
     assert(1 ~= true)
     assert(1 == 1 == true)
     assert(1 == 1 ~= 1)
+
+    do
+        local numbers = { 1, 2, 3, 4 }
+        assert(numbers[1] <= numbers[2] <= numbers[3])
+        assert(numbers[1] <= numbers[2] <= numbers[3] <= numbers[4])
+        numbers = { 4, 2, 3, 1 }
+        assert(numbers[1] > numbers[2] < numbers[3] > numbers[4])
+    end
+    do
+        local ranges = { { 1, 2 }, { 2, 3 } }
+        assert(ranges[1][1] <= ranges[2][1] <= ranges[1][2])
+    end
 end
 do
     local { bigint } = require "*"
