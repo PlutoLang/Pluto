@@ -16,19 +16,21 @@ NAMESPACE_SOUP
 		{
 		}
 
-		void operator=(const HandleBase&) = delete;
+		HandleBase& operator=(const HandleBase&) = delete;
 
-		void operator=(HandleBase&& b) noexcept
+		HandleBase& operator=(HandleBase&& b) noexcept
 		{
 			this->~HandleBase();
 			h = b.h;
 			b.h = INVALID_HANDLE_VALUE;
+			return *this;
 		}
 
-		void operator=(HANDLE h) noexcept
+		HandleBase& operator=(HANDLE h) noexcept
 		{
 			this->~HandleBase();
 			this->h = h;
+			return *this;
 		}
 
 		void set(HANDLE h) noexcept

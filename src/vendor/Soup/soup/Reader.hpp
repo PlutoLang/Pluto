@@ -35,7 +35,7 @@ NAMESPACE_SOUP
 			return true;
 		}
 
-		virtual const void* getMemoryView(size_t size) const noexcept { return nullptr; }
+		[[nodiscard]] virtual const void* getMemoryView(size_t size) const noexcept { return nullptr; }
 
 		// Variable-length 64-bit integer codings that take at most 9 bytes. (https://github.com/calamity-inc/u64_dyn)
 		bool u64_dyn(uint64_t& v) noexcept;
@@ -367,7 +367,7 @@ NAMESPACE_SOUP
 			return true;
 		}
 
-		// Reader-specific
+		// Reader-specific. Lines are outputted without their ending markers.
 		virtual bool getLine(std::string& line) SOUP_EXCAL
 		{
 			line.clear();
@@ -376,11 +376,17 @@ NAMESPACE_SOUP
 			{
 				if (c == '\n')
 				{
+				_remove_cr_and_return_true:
+					if (line.back() == '\r')
+					{
+						line.pop_back();
+					}
 					return true;
 				}
 				line.push_back(c);
 			}
-			return !line.empty();
+			SOUP_RETHROW_FALSE(!line.empty());
+			goto _remove_cr_and_return_true;
 		}
 	};
 }

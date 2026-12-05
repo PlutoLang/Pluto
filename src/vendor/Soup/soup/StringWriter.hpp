@@ -14,6 +14,12 @@ NAMESPACE_SOUP
 		{
 		}
 
+		StringWriter(size_t size)
+			: StringWriter()
+		{
+			data.reserve(size);
+		}
+
 		~StringWriter() final = default;
 
 		bool raw(void* data, size_t size) noexcept final

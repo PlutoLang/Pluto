@@ -91,20 +91,22 @@ NAMESPACE_SOUP
 			}
 		}
 
-		void operator=(const Buffer<AllocatorT>& b) SOUP_EXCAL
+		Buffer& operator=(const Buffer<AllocatorT>& b) SOUP_EXCAL
 		{
 			clear();
 			append(b);
+			return *this;
 		}
 
 		template <typename OtherAllocatorT>
-		void operator=(const Buffer<OtherAllocatorT>& b) SOUP_EXCAL
+		Buffer& operator=(const Buffer<OtherAllocatorT>& b) SOUP_EXCAL
 		{
 			clear();
 			append(b);
+			return *this;
 		}
 
-		void operator=(Buffer<AllocatorT>&& b) noexcept
+		Buffer& operator=(Buffer<AllocatorT>&& b) noexcept
 		{
 			if (m_data != nullptr)
 			{
@@ -116,10 +118,11 @@ NAMESPACE_SOUP
 			b.m_data = nullptr;
 			b.m_size = 0;
 			b.m_capacity = 0;
+			return *this;
 		}
 
 		template <typename OtherAllocatorT, SOUP_RESTRICT(std::is_same_v<AllocatorT, OtherAllocatorT> && std::is_void_v<AllocatorT>)>
-		void operator=(Buffer<OtherAllocatorT>&& b) noexcept
+		Buffer& operator=(Buffer<OtherAllocatorT>&& b) noexcept
 		{
 			if (m_data != nullptr)
 			{
@@ -131,6 +134,7 @@ NAMESPACE_SOUP
 			b.m_data = nullptr;
 			b.m_size = 0;
 			b.m_capacity = 0;
+			return *this;
 		}
 
 		[[nodiscard]] uint8_t* data() noexcept

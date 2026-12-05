@@ -276,7 +276,8 @@ NAMESPACE_SOUP
 		}
 
 		template <size_t S>
-		RegexRangeConstraint(const char(&arr)[S])
+		RegexRangeConstraint(const char(&arr)[S], bool inverted)
+			: inverted(inverted)
 		{
 			for (const auto& c : arr)
 			{

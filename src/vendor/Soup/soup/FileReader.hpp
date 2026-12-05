@@ -59,21 +59,6 @@ NAMESPACE_SOUP
 			return s.rdstate() == 0;
 		}
 
-		bool getLine(std::string& line) SOUP_EXCAL final
-		{
-			if (Reader::getLine(line))
-			{
-				if (!line.empty()
-					&& line.back() == '\r'
-					)
-				{
-					line.pop_back();
-				}
-				return true;
-			}
-			return false;
-		}
-
 		[[nodiscard]] std::streamoff getPosition() final
 		{
 			s.clear(); // tellg will return -1 if rdstate() != 0

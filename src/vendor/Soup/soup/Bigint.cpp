@@ -547,7 +547,7 @@ NAMESPACE_SOUP
 		return negative || getNumChunks() == 0 || (getNumChunks() == 1 && getChunk(0) <= v);
 	}
 
-	void Bigint::operator=(chunk_signed_t v) SOUP_EXCAL
+	Bigint& Bigint::operator=(chunk_signed_t v) SOUP_EXCAL
 	{
 		negative = (v < 0);
 		if (negative)
@@ -558,15 +558,17 @@ NAMESPACE_SOUP
 		{
 			setChunks((chunk_t)v);
 		}
+		return *this;
 	}
 
-	void Bigint::operator=(chunk_t v) SOUP_EXCAL
+	Bigint& Bigint::operator=(chunk_t v) SOUP_EXCAL
 	{
 		setChunks(v);
 		negative = false;
+		return *this;
 	}
 
-	void Bigint::operator=(intmax_t v) SOUP_EXCAL
+	Bigint& Bigint::operator=(intmax_t v) SOUP_EXCAL
 	{
 		negative = (v < 0);
 		if (negative)
@@ -577,12 +579,14 @@ NAMESPACE_SOUP
 		{
 			setChunks((size_t)v);
 		}
+		return *this;
 	}
 
-	void Bigint::operator=(size_t v) SOUP_EXCAL
+	Bigint& Bigint::operator=(size_t v) SOUP_EXCAL
 	{
 		setChunks(v);
 		negative = false;
+		return *this;
 	}
 
 	void Bigint::setChunks(chunk_t v) SOUP_EXCAL
@@ -613,16 +617,18 @@ NAMESPACE_SOUP
 		}
 	}
 
-	void Bigint::operator=(Bigint&& b) noexcept
+	Bigint& Bigint::operator=(Bigint&& b) noexcept
 	{
 		chunks = std::move(b.chunks);
 		negative = b.negative;
+		return *this;
 	}
 
-	void Bigint::operator=(const Bigint& b) SOUP_EXCAL
+	Bigint& Bigint::operator=(const Bigint& b) SOUP_EXCAL
 	{
 		chunks = b.chunks;
 		negative = b.negative;
+		return *this;
 	}
 
 	void Bigint::operator+=(const Bigint& b) SOUP_EXCAL

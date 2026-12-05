@@ -43,6 +43,14 @@ static int canvas_bmp (lua_State *L) {
   return 1;
 }
 
+static int canvas_png (lua_State *L) {
+  size_t size;
+  const char *data = luaL_checklstring(L, 1, &size);
+  soup::MemoryRefReader r(data, size);
+  pushcanvas(L, soup::Canvas::fromPng(r));
+  return 1;
+}
+
 static int canvas_qrcode (lua_State *L) {
   size_t size;
   const char *data = luaL_checklstring(L, 1, &size);
@@ -137,7 +145,14 @@ static int canvas_tobmp (lua_State* L) {
 }
 
 static int canvas_topng (lua_State* L) {
-  pluto_pushstring(L, checkcanvas(L, 1)->toPng());
+  const auto c = checkcanvas(L, 1);
+  const uint_fast8_t compression_level = luaL_optinteger(L, 2, 6) & 0xff;
+  pluto_pushstring(L, checkcanvas(L, 1)->toPng(compression_level));
+  return 1;
+}
+
+static int canvas_tostring(lua_State* L) {
+  pluto_pushstring(L, checkcanvas(L, 1)->toStringDownsampledDoublewidthUtf8(true, true));
   return 1;
 }
 
@@ -149,6 +164,7 @@ static int canvas_tobwstring(lua_State* L) {
 static const luaL_Reg funcs_canvas[] = {
   {"new", canvas_new},
   {"bmp", canvas_bmp},
+  {"png", canvas_png},
   {"qrcode", canvas_qrcode},
   {"get", canvas_get},
   {"set", canvas_set},
@@ -157,6 +173,7 @@ static const luaL_Reg funcs_canvas[] = {
   {"mulsize", canvas_mulsize},
   {"tobmp", canvas_tobmp},
   {"topng", canvas_topng},
+  {"tostring", canvas_tostring},
   {"tobwstring", canvas_tobwstring},
   {nullptr, nullptr}
 };

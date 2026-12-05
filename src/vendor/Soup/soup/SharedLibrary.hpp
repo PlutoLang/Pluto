@@ -28,7 +28,7 @@ NAMESPACE_SOUP
 		explicit SharedLibrary(SharedLibrary&& b) noexcept;
 		~SharedLibrary() noexcept;
 
-		void operator=(SharedLibrary&& b) noexcept;
+		SharedLibrary& operator=(SharedLibrary&& b) noexcept;
 
 		[[nodiscard]] bool isLoaded() const noexcept;
 		bool load(const char* path) noexcept;

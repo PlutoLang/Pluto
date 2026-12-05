@@ -151,16 +151,16 @@ NAMESPACE_SOUP
 		[[nodiscard]] bool operator < (const chunk_t v) const noexcept;
 		[[nodiscard]] bool operator <= (const chunk_t v) const noexcept;
 
-		void operator=(chunk_signed_t v) SOUP_EXCAL;
-		void operator=(chunk_t v) SOUP_EXCAL;
-		void operator=(intmax_t v) SOUP_EXCAL;
-		void operator=(size_t v) SOUP_EXCAL;
+		Bigint& operator=(chunk_signed_t v) SOUP_EXCAL;
+		Bigint& operator=(chunk_t v) SOUP_EXCAL;
+		Bigint& operator=(intmax_t v) SOUP_EXCAL;
+		Bigint& operator=(size_t v) SOUP_EXCAL;
 	private:
 		void setChunks(chunk_t v) SOUP_EXCAL;
 		void setChunks(size_t v) SOUP_EXCAL;
 	public:
-		void operator=(Bigint&& b) noexcept;
-		void operator=(const Bigint& b) SOUP_EXCAL;
+		Bigint& operator=(Bigint&& b) noexcept;
+		Bigint& operator=(const Bigint& b) SOUP_EXCAL;
 
 		void operator+=(const Bigint& b) SOUP_EXCAL;
 		void addUnsigned(const Bigint& b) SOUP_EXCAL;

@@ -82,14 +82,14 @@ NAMESPACE_SOUP
 
 		explicit constexpr IpAddr(native_u16_t a, native_u16_t b, native_u16_t c, native_u16_t d, native_u16_t e, native_u16_t f, native_u16_t g, native_u16_t h)
 			: shorts{
-				Endianness::toNetwork(a).data,
-				Endianness::toNetwork(b).data,
-				Endianness::toNetwork(c).data,
-				Endianness::toNetwork(d).data,
-				Endianness::toNetwork(e).data,
-				Endianness::toNetwork(f).data,
-				Endianness::toNetwork(g).data,
-				Endianness::toNetwork(h).data
+				Endianness::toBig(a.data),
+				Endianness::toBig(b.data),
+				Endianness::toBig(c.data),
+				Endianness::toBig(d.data),
+				Endianness::toBig(e.data),
+				Endianness::toBig(f.data),
+				Endianness::toBig(g.data),
+				Endianness::toBig(h.data)
 			}
 		{
 		}
@@ -97,18 +97,18 @@ NAMESPACE_SOUP
 		// THIS IS FOR IPv6! USE `SOUP_IPV4` macro for easy IPv4 construction.
 		explicit constexpr IpAddr(native_u32_t a, native_u32_t b, native_u32_t c, native_u32_t d)
 			: IpAddr(
-				native_u16_t(a), native_u16_t(a >> 16),
-				native_u16_t(b), native_u16_t(b >> 16),
-				native_u16_t(c), native_u16_t(c >> 16),
-				native_u16_t(d), native_u16_t(d >> 16)
+				native_u16_t(a >> 16), native_u16_t((uint16_t)a),
+				native_u16_t(b >> 16), native_u16_t((uint16_t)b),
+				native_u16_t(c >> 16), native_u16_t((uint16_t)c),
+				native_u16_t(d >> 16), native_u16_t((uint16_t)d)
 			)
 		{
 		}
 
 		explicit constexpr IpAddr(native_u64_t hi, native_u64_t lo)
 			: IpAddr(
-				native_u32_t((uint32_t)hi), native_u32_t(hi >> 32),
-				native_u32_t((uint32_t)lo), native_u32_t(lo >> 32)
+				native_u32_t(hi >> 32), native_u32_t((uint32_t)hi),
+				native_u32_t(lo >> 32), native_u32_t((uint32_t)lo)
 			)
 		{
 		}
@@ -126,17 +126,18 @@ NAMESPACE_SOUP
 		bool fromString(const char* str) SOUP_EXCAL;
 		bool fromString(const std::string& str) SOUP_EXCAL;
 
-		constexpr void operator = (const network_u32_t ipv4) noexcept
+		constexpr IpAddr& operator = (const network_u32_t ipv4) noexcept
 		{
 			maskToV4();
 			// *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(&data) + 12) = ipv4;
 			shorts[6] = ipv4;
 			shorts[7] = ipv4 >> 16;
+			return *this;
 		}
 
-		constexpr void operator = (const native_u32_t ipv4) noexcept
+		constexpr IpAddr& operator = (const native_u32_t ipv4) noexcept
 		{
-			operator = (Endianness::toNetwork(ipv4));
+			return operator = (Endianness::toNetwork(ipv4));
 		}
 
 		[[nodiscard]] bool operator ==(const IpAddr& b) const noexcept

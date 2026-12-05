@@ -77,7 +77,7 @@ NAMESPACE_SOUP
 
 	// io.stream
 	class Reader;
-	class StringReader;
+	class MemoryRefReader;
 	class Writer;
 	class StringWriter;
 
@@ -127,7 +127,9 @@ NAMESPACE_SOUP
 	class Range;
 	template <typename T> class SharedPtr;
 	template <typename T> class UniquePtr;
+	class TransientToken;
 	template <class T> class WeakRef;
+	template <class T, TransientToken T::* ttmember> class WeakRefCustomProperty;
 
 	// mem.allocraii
 	struct AllocRaiiLocalBase;

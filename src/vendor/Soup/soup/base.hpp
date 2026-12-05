@@ -166,15 +166,10 @@ namespace soup { namespace pluto_vendored {}; using namespace pluto_vendored; };
 
 #if SOUP_CPP23
 	#define SOUP_ASSUME(...) [[assume(__VA_ARGS__)]]
-	#define SOUP_UNREACHABLE std::unreachable()
+#elif defined(_MSC_VER) && !defined(__clang__)
+	#define SOUP_ASSUME(...) __assume(__VA_ARGS__)
 #else
-	#if defined(_MSC_VER) && !defined(__clang__)
-		#define SOUP_ASSUME(...) __assume(__VA_ARGS__)
-		#define SOUP_UNREACHABLE SOUP_ASSUME(false)
-	#else
-		#define SOUP_ASSUME(...)
-		#define SOUP_UNREACHABLE __builtin_unreachable()
-	#endif
+	#define SOUP_ASSUME(...)
 #endif
 
 #if (__cpp_exceptions < 1997'11L) && (!defined(_MSC_VER) || defined(__clang__))
@@ -235,3 +230,6 @@ template <typename T> SOUP_FORCEINLINE void SOUP_UNUSED(T&&) {}
 #elif defined(__GNUC__)
 #pragma GCC diagnostic warning "-Wimplicit-fallthrough"
 #endif
+
+// Clang warns about offsetof on non-standard layout which makes no sense to me so let's just reinvent the offsetof wheel...
+#define SOUP_OFFSETOF(c, m) reinterpret_cast<uintptr_t>(&reinterpret_cast<c*>(0)->m)

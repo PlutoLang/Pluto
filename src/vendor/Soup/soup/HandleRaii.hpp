@@ -36,17 +36,19 @@ NAMESPACE_SOUP
 			}
 		}
 
-		void operator=(HANDLE h) noexcept
+		HandleRaii& operator=(HANDLE h) noexcept
 		{
 			this->~HandleRaii();
 			this->h = h;
+			return *this;
 		}
 
-		void operator=(HandleRaii&& b) noexcept
+		HandleRaii& operator=(HandleRaii&& b) noexcept
 		{
 			this->~HandleRaii();
 			this->h = b.h;
 			b.h = INVALID_HANDLE_VALUE;
+			return *this;
 		}
 
 		[[nodiscard]] operator bool() const noexcept
@@ -100,17 +102,19 @@ NAMESPACE_SOUP
 			return handle >= 0;
 		}
 
-		void operator=(int handle) noexcept
+		HandleRaii& operator=(int handle) noexcept
 		{
 			this->~HandleRaii();
 			this->handle = handle;
+			return *this;
 		}
 
-		void operator=(HandleRaii&& b) noexcept
+		HandleRaii& operator=(HandleRaii&& b) noexcept
 		{
 			this->~HandleRaii();
 			this->handle = b.handle;
 			b.handle = -1;
+			return *this;
 		}
 
 		operator int() const noexcept

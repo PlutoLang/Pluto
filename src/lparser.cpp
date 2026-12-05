@@ -185,7 +185,7 @@ inline thread_local bool parser_emitted_warnings;
 static void throw_warn(LexState* ls, const char* err, const char* here, const char* note, intptr_t line_or_tidx, WarningType warningType) {
   int line = Pluto::ErrorMessage::decodeLine(ls, line_or_tidx);
   if (ls->shouldEmitWarning(line, warningType)) {
-    auto msg = new Pluto::ErrorMessage{ ls, luaG_addinfo(ls->L, BWHT, ls->source, line) };
+    auto msg = new Pluto::ErrorMessage{ ls, luaG_addinfo(ls->L, ls->L->l_G->colored_output ? BWHT : "", ls->source, line)};
     msg->addMsg(err)
       .addMsg(" [")
       .addMsg(luaX_getwarnname(warningType))
@@ -4592,25 +4592,28 @@ static BinOpr subexpr (LexState *ls, expdesc *v, int limit, tdn_t *nprop, TypeHi
         flags &= ~E_WALRUS;
         flags |= E_OR_KILLED_WALRUS;
       }
+      auto bpos = luaX_getpos(ls);
       nextop = subexpr(ls, &v2, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);
       luaK_posfix(ls->fs, op, v, &v2, line);
       if (canchainopr(op) && canchainopr(nextop)) {
         while (true) {
           op = nextop;
-          if (v2.k == VNONRELOC && ls->fs->freereg == v2.u.reg) {
-            ls->fs->freereg++;
-          }
           luaX_next(ls);  /* skip operator */
-          /* to generate 'a < b < c': 'a < b' is in `v`. 'b' is in `v2`. 'c' can be read from lexer state. */
+          /* to generate 'a < b < c': result of 'a < b' is in `v`. lexer is at 'c' but we need to emit 'and b <' first. */
+          const auto cpos = luaX_getpos(ls);
           luaK_infix(ls->fs, OPR_AND, v);
           expdesc v3;
           luaK_infix(ls->fs, op, &v2);
+          luaX_setpos(ls, bpos);
+          subexpr(ls, &v2, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);  /* b */
+          luaX_setpos(ls, cpos);
           nextop = subexpr(ls, &v3, priority[op].right, subexpr_nprop, subexpr_prop, flags | E_NESTED);
           luaK_posfix(ls->fs, op, &v2, &v3, line);
           luaK_posfix(ls->fs, OPR_AND, v, &v2, line);
           if (!canchainopr(nextop))
             break;
           v2 = v3;
+          bpos = cpos;
         }
       }
     }
@@ -5955,12 +5958,12 @@ static void enablekeyword (LexState *ls, int token) {
 
 static void togglekeyword (LexState *ls, int token, bool enable) {
   if (ls->isKeywordEnabled(token) != enable) {
-    ls->setKeywordState(token, enable ? KS_ENABLED_BY_SCRIPTER : KS_DISABLED_BY_SCRIPTER);
     if (enable)
       enablekeyword(ls, token);
     else
       disablekeyword(ls, token);
   }
+  ls->setKeywordState(token, enable ? KS_ENABLED_BY_SCRIPTER : KS_DISABLED_BY_SCRIPTER);
 }
 
 static void usestat (LexState *ls) {
@@ -6007,7 +6010,7 @@ static void usestat (LexState *ls) {
 
     /* catch stupid stuff */
     if (is_all && enable)
-      throw_warn(ls, "'pluto_use *' is a bad idea because future Pluto versions may add keywords that will break your script", "consider using 'pluto_use \"0.8.0\"' instead", line, WT_BAD_PRACTICE);
+      throw_warn(ls, "'pluto_use *' is a bad idea because future Pluto versions may add keywords that will break your script", "consider using 'pluto_use \"0.6.0\"' instead", line, WT_BAD_PRACTICE);
     if (is_version && !enable)
       throwerr(ls, "'pluto_use <version>' is not valid for disabling tokens", "did you mean 'pluto_use * = false'?");
 
@@ -6017,9 +6020,9 @@ static void usestat (LexState *ls) {
         /* disable all non-compatible keywords as of this Pluto version, then enable those from the elected Pluto version. */
         for (int i = FIRST_NON_COMPAT; i != END_NON_COMPAT; ++i) {
           if (ls->isKeywordEnabled(i)) {
-            ls->setKeywordState(i, KS_DISABLED_BY_SCRIPTER);
             disablekeyword(ls, i);
           }
+          ls->setKeywordState(i, KS_DISABLED_BY_SCRIPTER);
         }
       }
       for (const auto& token : tokens) {

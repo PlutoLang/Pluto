@@ -7,7 +7,6 @@
 
 #include "BufferWriter.hpp"
 #include "MemoryRefReader.hpp"
-#include "StringReader.hpp"
 #include "StringWriter.hpp"
 #include "utility.hpp" // SOUP_MOVE_RETURN
 
@@ -31,12 +30,6 @@ NAMESPACE_SOUP
 		using u56 = u64;
 
 	public:
-		bool fromBinary(std::string&& bin) noexcept
-		{
-			StringReader r(std::move(bin));
-			return read(r);
-		}
-
 		bool fromBinary(const std::string& bin) noexcept
 		{
 			MemoryRefReader r(bin);

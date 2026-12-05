@@ -1,75 +1,86 @@
 #pragma once
 
 #include "base.hpp"
+#include "cursed.hpp"
 #include "TransientToken.hpp"
 
 NAMESPACE_SOUP
 {
-	// To make your structs weakref-able, simply add this property -> soup::TransientToken transient_token;
-	template <class T>
-	class WeakRef
+	// Clang <18 did not support member pointers to base class properties as template parameters
+	// GCC still doesn't: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=114620
+#if SOUP_CPP20 && (!defined(__GNUC__) || defined(__clang__)) && (!defined(__clang_major__) || __clang_major__ >= 18 || SOUP_CODE_INSPECTOR)
+	template <class T, TransientToken T::* ttmember>
+	class WeakRefCustomProperty : public TransientTokenRef
 	{
-	private:
-		TransientTokenRef tt;
 	public:
-		T* ptr;
+		using TransientTokenRef::TransientTokenRef;
 
-		WeakRef()
-			: tt(false), ptr(nullptr)
+		WeakRefCustomProperty(T& inst) noexcept
+			: TransientTokenRef(*const_cast<TransientToken*>(&(inst.*ttmember)))
 		{
 		}
 
-		WeakRef(T& inst)
-			: WeakRef(inst.transient_token, &inst)
+		auto& operator=(T& new_inst) noexcept
 		{
-		}
-
-		WeakRef(T* ptr)
-			: WeakRef(ptr->transient_token, ptr)
-		{
-		}
-
-		WeakRef(const TransientTokenBase& tt, T* ptr)
-			: tt(tt), ptr(ptr)
-		{
-		}
-
-	private:
-		WeakRef(bool valid, T* ptr)
-			: tt(valid), ptr(ptr)
-		{
-		}
-
-	public:
-		[[nodiscard]] static WeakRef makeValidNullptrRef()
-		{
-			return WeakRef(true, nullptr);
-		}
-
-		[[nodiscard]] bool isValid() const noexcept
-		{
-			return tt.isValid();
+			TransientTokenRef::operator=(new_inst.*ttmember);
+			return *this;
 		}
 
 		[[nodiscard]] T* getPointer() const noexcept
 		{
-			// return reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(ptr) * isValid());
 			SOUP_IF_LIKELY (isValid())
 			{
-				return ptr;
+				return reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(ptr) - offsetofp(ttmember));
 			}
 			return nullptr;
 		}
+	};
 
-		operator bool() const noexcept
-		{
-			return ptr != nullptr;
-		}
+	// Without this, a static_cast may be needed which would most likely make the compiler (MSVC) unable to match the base type for constructor 'using'.
+	template <class T>
+	inline constexpr TransientToken T::* transient_token_ptr = &T::transient_token;
 
-		void reset() SOUP_EXCAL
+	// To make your structs weakref-able, simply add this property -> soup::TransientToken transient_token;
+	template <class T>
+	class WeakRef : public WeakRefCustomProperty<T, transient_token_ptr<T>>
+	{
+	public:
+		using Base = WeakRefCustomProperty<T, transient_token_ptr<T>>;
+
+		using Base::Base;
+
+		WeakRef(T& inst) noexcept
+			: Base(inst)
 		{
-			tt.reset();
-			ptr = nullptr;
 		}
 	};
+#else
+	// To make your structs weakref-able, simply add this property -> soup::TransientToken transient_token;
+	template <class T>
+	class WeakRef : public TransientTokenRef
+	{
+	public:
+		using TransientTokenRef::TransientTokenRef;
+
+		WeakRef(T& inst) noexcept
+			: TransientTokenRef(*const_cast<TransientToken*>(&inst.transient_token))
+		{
+		}
+
+		WeakRef<T>& operator=(T& new_inst) noexcept
+		{
+			TransientTokenRef::operator=(new_inst.transient_token);
+			return *this;
+		}
+
+		[[nodiscard]] T* getPointer() const noexcept
+		{
+			SOUP_IF_LIKELY (isValid())
+			{
+				return reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(ptr) - SOUP_OFFSETOF(T, transient_token));
+			}
+			return nullptr;
+		}
+	};
+#endif
 }

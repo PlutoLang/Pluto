@@ -59,31 +59,35 @@ NAMESPACE_SOUP
 			this->cap = std::move(cap);
 		}
 
-		void operator=(FuncWithCaptureT* fp) noexcept
+		CallbackBase& operator=(FuncWithCaptureT* fp) noexcept
 		{
 			this->fp = fp;
 			this->cap.reset();
+			return *this;
 		}
 
-		void operator=(CallbackBase&& b) noexcept
+		CallbackBase& operator=(CallbackBase&& b) noexcept
 		{
 			fp = b.fp;
 			cap = std::move(b.cap);
+			return *this;
 		}
 
-		void operator=(const CallbackBase& b) noexcept = delete;
+		CallbackBase& operator=(const CallbackBase& b) noexcept = delete;
 
-		void operator=(FuncT* fp) noexcept
+		CallbackBase& operator=(FuncT* fp) noexcept
 		{
 			this->fp = reinterpret_cast<FuncWithCaptureT*>(fp);
 			this->cap.reset();
+			return *this;
 		}
 
 		template <typename T, SOUP_RESTRICT(std::is_same_v<std::function<Ret(Args...)>, T>)>
-		void operator=(T&& func) noexcept
+		CallbackBase& operator=(T&& func) noexcept
 		{
 			fp = &redirect_to_std_function;
 			cap = std::move(func);
+			return *this;
 		}
 
 		[[nodiscard]] constexpr operator bool() const noexcept
@@ -156,24 +160,27 @@ NAMESPACE_SOUP
 			this->cap = std::move(cap);
 		}
 
-		void operator=(FuncWithCaptureT* fp) noexcept
+		Callback& operator=(FuncWithCaptureT* fp) noexcept
 		{
 			this->fp = fp;
 			this->cap.reset();
+			return *this;
 		}
 
-		void operator=(Callback&& b) noexcept
+		Callback& operator=(Callback&& b) noexcept
 		{
 			fp = b.fp;
 			cap = std::move(b.cap);
+			return *this;
 		}
 
-		void operator=(const Callback& b) noexcept = delete;
+		Callback& operator=(const Callback& b) noexcept = delete;
 
-		void operator=(FuncT* fp) noexcept
+		Callback& operator=(FuncT* fp) noexcept
 		{
 			this->fp = reinterpret_cast<FuncWithCaptureT*>(fp);
 			this->cap.reset();
+			return *this;
 		}
 
 		[[nodiscard]] constexpr operator bool() const noexcept

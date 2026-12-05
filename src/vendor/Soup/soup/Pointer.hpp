@@ -63,9 +63,10 @@ NAMESPACE_SOUP
 			return a.uptr <= b.uptr;
 		}
 
-		void operator=(uintptr_t uptr) noexcept
+		Pointer& operator=(uintptr_t uptr) noexcept
 		{
 			this->uptr = uptr;
+			return *this;
 		}
 
 		[[nodiscard]] void* addr() const noexcept

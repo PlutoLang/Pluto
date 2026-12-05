@@ -100,7 +100,7 @@ NAMESPACE_SOUP
 			type = NONE;
 		}
 
-		void operator =(const Mixed& b)
+		Mixed& operator =(const Mixed& b)
 		{
 			release();
 			type = b.type;
@@ -112,49 +112,56 @@ NAMESPACE_SOUP
 			{
 				val = b.val;
 			}
+			return *this;
 		}
 
-		void operator =(Mixed&& b)
+		Mixed& operator =(Mixed&& b)
 		{
 			release();
 			type = b.type;
 			val = b.val;
 			b.type = NONE;
+			return *this;
 		}
 
-		void operator =(int32_t val)
+		Mixed& operator =(int32_t val)
 		{
 			release();
 			this->type = INT;
 			this->val = (uint64_t)val;
+			return *this;
 		}
 
-		void operator =(int64_t val)
+		Mixed& operator =(int64_t val)
 		{
 			release();
 			this->type = INT;
 			this->val = (uint64_t)val;
+			return *this;
 		}
 		
-		void operator =(uint64_t val)
+		Mixed& operator =(uint64_t val)
 		{
 			release();
 			this->type = UINT;
 			this->val = val;
+			return *this;
 		}
 
-		void operator =(const std::string& val)
+		Mixed& operator =(const std::string& val)
 		{
 			release();
 			this->type = STRING;
 			this->val = (uint64_t)new std::string(val);
+			return *this;
 		}
 
-		void operator =(std::string&& val)
+		Mixed& operator =(std::string&& val)
 		{
 			release();
 			this->type = STRING;
 			this->val = (uint64_t)new std::string(std::move(val));
+			return *this;
 		}
 
 		[[nodiscard]] bool operator==(const Mixed& b) const noexcept
