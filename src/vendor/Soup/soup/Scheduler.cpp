@@ -81,6 +81,7 @@ NAMESPACE_SOUP
 			yieldBusyspin(pollfds, workload_flags);
 			if (time::millis() > deadline)
 			{
+				this_thread_running_scheduler = prev_scheduler;
 				return false;
 			}
 			pollfds.clear();
