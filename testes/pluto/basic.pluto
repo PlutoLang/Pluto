@@ -4434,6 +4434,12 @@ do
     }
     assert(i == 69)
 end
+do
+    local { hi = ["Hello World"] } = {
+        ["Hello World"] = "Greetings to the planet earth"
+    }
+    assert(hi == "Greetings to the planet earth")
+end
 -- Array destructuring
 do
     local [a, b, c] = { 1, 2, 3 }
