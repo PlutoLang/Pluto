@@ -113,14 +113,16 @@ static int canvas_set (lua_State* L) {
     luaL_error(L, "out of bounds");
   }
   c->set(x, y, v);
-  return 0;
+  lua_settop(L, 1);
+  return 1;
 }
 
 static int canvas_fill (lua_State* L) {
   const auto c = checkcanvas(L, 1);
   const auto v = soup::Rgb(static_cast<uint32_t>(luaL_checkinteger(L, 2)));
   c->fill(v);
-  return 0;
+  lua_settop(L, 1);
+  return 1;
 }
 
 static int canvas_size (lua_State *L) {
@@ -136,7 +138,8 @@ static int canvas_mulsize (lua_State *L) {
   if (l_unlikely(x < 2))
     luaL_error(L, "multiplier must be at least 2");
   c->resizeNearestNeighbour(c->width * x, c->height * x);
-  return 0;
+  lua_settop(L, 1);
+  return 1;
 }
 
 static int canvas_tobmp (lua_State* L) {
