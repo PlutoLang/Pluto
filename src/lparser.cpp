@@ -5557,8 +5557,17 @@ static void destructuring (LexState *ls) {
   do {
     TString* var = str_checkname(ls, N_OVERRIDABLE);
     TString* prop = var;
-    if (testnext(ls, '='))
-      prop = str_checkname(ls);
+    if (testnext(ls, '=')) {
+      if (testnext(ls, '[')) {
+        check(ls, TK_STRING);
+        prop = ls->t.seminfo.ts;
+        luaX_next(ls);
+        checknext(ls, ']');
+      }
+      else {
+        prop = str_checkname(ls);
+      }
+    }
     expdesc propexp;
     codestring(&propexp, prop);
     pairs.emplace_back(var, std::move(propexp));
