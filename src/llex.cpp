@@ -195,24 +195,29 @@ const char* luaX_reserved2str (int token) {
 }
 
 
-static l_noret lexerror (LexState *ls, const char *msg, const Token& t) {
-  msg = luaG_addinfo(ls->L, msg, ls->source, ls->getLineNumber());
+static l_noret lexerror (LexState *ls, const char *msg, const Token& t, intptr_t line_or_tidx) {
+  const auto line = Pluto::ErrorMessage::decodeLine(ls, line_or_tidx);
+  msg = luaG_addinfo(ls->L, msg, ls->source, line);
   auto err = new Pluto::ErrorMessage{ ls, ls->L->l_G->colored_output ? BWHT : "" };
   err->addMsg(msg);
   if (t.token) {
     err->addMsg(" near ")
        .addMsg(luaX_token2str(ls, t))
-       .addSrcLine(ls->getLineNumber())
+       .addSrcLine(line_or_tidx)
        .addGenericHere()
        .finalize();
   }
   else {
-    err->addSrcLine(ls->getLineNumber())
+    err->addSrcLine(line_or_tidx)
        .addGenericHere()
        .finalize();
   }
   delete err;
   luaD_throw(ls->L, LUA_ERRSYNTAX);
+}
+
+static l_noret lexerror (LexState *ls, const char *msg, const Token& t) {
+  lexerror(ls, msg, t, ls->getLineNumber());
 }
 
 
@@ -309,8 +314,15 @@ void luaX_setinput (lua_State *L, LexState *ls, ZIO *z, TString *source,
         const auto directive_begin = i;
         i += 2;  /* skip '$alias' */
         if (l_unlikely(i->token != TK_NAME)) {
-          ls->tidx = std::distance(ls->tokens.begin(), i);
-          luaX_syntaxerror(ls, "expected name after $alias");
+          luaX_setpos(ls, std::distance(ls->tokens.begin(), i));
+          if (ls->t.token != TK_EOS) {
+            /* highlight the non-name token */
+            lexerror(ls, "expected alias name", ls->t, Pluto::ErrorMessage::encodePos(ls->tidx));
+          }
+          else {
+            /* near eof but on the line where the '$alias' is */
+            lexerror(ls, "expected alias name", ls->t, (i - 1)->line);
+          }
         }
         Macro& macro = ls->macros.emplace(i->seminfo.ts, Macro{}).first->second;
         ++i;  /* skip name */

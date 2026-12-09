@@ -1,0 +1,13 @@
+local _, msg
+
+_, msg = load("$alias true = false\n")
+msg = msg:gsub("\27%[[%d;]*m", "")
+assert("expected alias name near 'true'"  in msg)
+assert("    1 | $alias true = false"      in msg)
+assert("      |        ^^^^ here"         in msg)
+
+_, msg = load("$alias\n")
+msg = msg:gsub("\27%[[%d;]*m", "")
+assert("expected alias name near '<eof>'" in msg)
+assert("    1 | $alias"                   in msg)
+assert("      | ^^^^^^ here"              in msg)
