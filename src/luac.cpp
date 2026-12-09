@@ -18,6 +18,8 @@
 #ifdef _WIN32
 #include <vector>
 #include <Windows.h>
+#else
+#include <unistd.h>
 #endif
 
 #include "lua.h"
@@ -233,7 +235,7 @@ int main (int argc, char **argv) {
     }
   }
 #else
-  L->l_G->colored_output = true;
+  L->l_G->colored_output = isatty(0);
 #endif
  lua_pushcfunction(L,&pmain);
  lua_pushinteger(L,argc);

@@ -819,7 +819,7 @@ int main (int argc, char **argv) {
     }
   }
 #else
-  L->l_G->colored_output = true;
+  L->l_G->colored_output = lua_stdin_is_tty();
 #endif
 #ifdef _WIN32
   /* If we print '\r\n' in text mode, Windows would convert it into '\r\r\n', which some environments interpret as 2 new lines instead of 1. */
