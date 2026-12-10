@@ -135,6 +135,9 @@ namespace Pluto {
 				if (colored_output) {
 					this->content.append(HCYN "+ note: " RESET);
 				}
+				else {
+					this->content.append("+ note: ");
+				}
 
 				if (strchr(msg, '\n') != nullptr) { // Multi-line note?
 					std::vector<std::string> lines = soup::string::explode<std::string>(msg, '\n');
