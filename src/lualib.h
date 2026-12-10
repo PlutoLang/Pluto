@@ -164,34 +164,78 @@ namespace Pluto {
   extern const PreloadedLibrary preloaded_socket;
 
   inline const PreloadedLibrary* const all_preloaded[] = {
+#ifndef PLUTO_NO_CRYPTO_LIB
     &preloaded_crypto,
+#endif
+#ifndef PLUTO_NO_JSON_LIB
     &preloaded_json,
+#endif
+#ifndef PLUTO_NO_BASE32_LIB
     &preloaded_base32,
+#endif
+#ifndef PLUTO_NO_BASE64_LIB
     &preloaded_base64,
+#endif
+#ifndef PLUTO_NO_ASSERT_LIB
     &preloaded_assert,
+#endif
+#ifndef PLUTO_NO_VECTOR3_LIB
     &preloaded_vector3,
+#endif
+#ifndef PLUTO_NO_URL_LIB
     &preloaded_url,
+#endif
+#ifndef PLUTO_NO_STAR_LIB
     &preloaded_star,
+#endif
+#ifndef PLUTO_NO_CAT_LIB
     &preloaded_cat,
+#endif
+#ifndef PLUTO_NO_HTTP_LIB
     &preloaded_http,
+#endif
+#ifndef PLUTO_NO_SCHEDULER_LIB
     &preloaded_scheduler,
+#endif
+#ifndef PLUTO_NO_BIGINT_LIB
     &preloaded_bigint,
+#endif
+#ifndef PLUTO_NO_XML_LIB
     &preloaded_xml,
+#endif
+#ifndef PLUTO_NO_REGEX_LIB
     &preloaded_regex,
+#endif
+#ifndef PLUTO_NO_FFI_LIB
     &preloaded_ffi,
+#endif
+#ifndef PLUTO_NO_CANVAS_LIB
     &preloaded_canvas,
+#endif
+#ifndef PLUTO_NO_BUFFER_LIB
     &preloaded_buffer,
+#endif
+#ifndef PLUTO_NO_WASM_LIB
     &preloaded_wasm,
+#endif
+#ifndef PLUTO_NO_BASE58_LIB
     &preloaded_base58,
+#endif
+#ifndef PLUTO_NO_SOCKET_LIB
     &preloaded_socket,
+#endif
   };
 
   extern const ConstexprLibrary constexpr_io;
   extern const ConstexprLibrary constexpr_math;
 
   inline const ConstexprLibrary* const all_constexpr[] = {
+#ifndef PLUTO_NO_IO_LIB
     &constexpr_io,
+#endif
+#ifndef PLUTO_NO_MATH_LIB
     &constexpr_math,
+#endif
   };
 }
 
