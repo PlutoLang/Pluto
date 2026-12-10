@@ -4,5 +4,5 @@ The contents of this package:
 For advanced users:
 - pluto.dll: For applications using Pluto as a dynamic library with default configuration. May also be used as a "drop in & rename" replacement for a Lua DLL.
 For developers:
-- pluto.lib: To dynamically link against libpluto.dll.
+- pluto.lib: To dynamically link against pluto.dll.
 - plutostatic.lib: To statically link in Pluto with default configuration.
