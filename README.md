@@ -18,11 +18,11 @@ Pluto is a unique dialect of Lua with a focus on general-purpose programming.
 
 ## Documentation
 
-A detailed documentation of getting started with, tooling for, and the additions and improvements of Pluto can be found [on our website](https://plutolang.github.io/docs/Introduction), which is [open-source as well](https://github.com/PlutoLang/plutolang.github.io).
+A detailed documentation of getting started with, tooling for, and the additions and improvements of Pluto can be found [on our website](https://pluto-lang.org/docs/Introduction), which is [open-source as well](https://github.com/PlutoLang/plutolang.github.io).
 
 ### Getting Started
 
-You can use Pluto right in your browser [in the interactive playground](https://plutolang.github.io/web/), or find [pre-built binaries](https://github.com/PlutoLang/Pluto/releases) on our releases page. [Read more...](https://pluto-lang.org/docs/Getting%20Started)
+You can use Pluto right in your browser [in the interactive playground](https://pluto-lang.org/web/), or find [pre-built binaries](https://github.com/PlutoLang/Pluto/releases) on our releases page. [Read more...](https://pluto-lang.org/docs/Getting%20Started)
 
 ### Tooling
 
