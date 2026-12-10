@@ -1,6 +1,6 @@
 FROM alpine:3.22.1
 
-RUN apk add --no-cache php clang lld
+RUN apk add --no-cache php clang lld linux-headers
 
 COPY scripts /pluto/scripts
 COPY src /pluto/src
