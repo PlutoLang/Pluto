@@ -1,0 +1,74 @@
+local function wload(code)
+	local msg = wcall(function()
+		pcall(load, code)
+	end)
+	msg = msg:gsub("\27%[[%d;]*m", "")
+	return msg
+end
+local msg
+
+msg = wload("local a\n")
+assert(":1: unused local variable [unused]" in msg)
+assert("    1 | local a" in msg)
+assert("      | ^^^^^^^ here: 'a' is unused" in msg)
+
+msg = wload("local var = 5\nlocal var = [[hello]]\n")
+assert(":2: duplicate local declaration [var-shadow]" in msg)
+assert("    2 | local var = [[hello]]" in msg)
+assert("      | ^^^^^^^^^^^^^^^^^^^^^ here: this shadows the initial declaration of 'var' on line 1." in msg)
+
+msg = wload("-- @pluto_warnings enable-all\nlocal table = {}\n")
+assert(":2: duplicate global declaration [global-shadow]" in msg)
+assert("    2 | local table = {}" in msg)
+assert("      | ^^^^^^^^^^^^^^^^ here: this shadows the initial global definition of 'table'" in msg)
+
+msg = wload("local t = {\nkey = [[fruit]],\nvalue = [[apple]],\nvalue = [[banana]]\n}\n")
+assert(":4: duplicate table field [field-shadow]" in msg)
+assert("    4 | value = [[banana]]" in msg)
+assert("      | ^^^^^^^^^^^^^^^^^^ here: this overwrites the value assigned to field 'value' earlier" in msg)
+
+msg = wload("local var: number = 5\nvar = [[hello]]\n")
+assert(":2: variable type mismatch [type-mismatch]" in msg)
+assert("    2 | var = [[hello]]" in msg)
+assert("      | ^^^^^^^^^^^^^^^ here: 'var' type-hinted as 'number', but provided with 'string' value." in msg)
+
+msg = wload("for i = 1, 10 do\nif i == 5 then\ncontinue\nerror()\nend\nend\n")
+assert(":4: unreachable code [unreachable-code]" in msg)
+assert("    4 | error()" in msg)
+assert("      | ^^^^^^^ here: this code comes after an escaping 'continue' statement." in msg)
+
+msg = wload("local function func(a, b, c) end\nfunc(1, 2, 3, 4)\n")
+assert(":2: too many arguments [excessive-arguments]" in msg)
+assert("    2 | func(1, 2, 3, 4)" in msg)
+assert("      | ^^^^^^^^^^^^^^^^ here: expected 3 arguments, got 4." in msg)
+
+msg = wload("local magic const = 42\n")
+assert(":1: possibly mistyped attribute [possible-typo]" in msg)
+assert("    1 | local magic const = 42" in msg)
+assert("      |             ^^^^^ here: did you mean '<const>'?" in msg)
+
+msg = wload("-- @pluto_warnings enable-all\nnew exception([[Not implemented]])\n")
+assert(":2: non-portable keyword usage [non-portable-code]" in msg)
+assert("    2 | new exception([[Not implemented]])" in msg)
+assert("      | ^^^ here: use 'pluto_new' instead, or 'pluto_use' this keyword: https://pluto.do/compat" in msg)
+
+msg = wload("-- @pluto_warnings enable-all\nlocal class = [[fruit]]\n")
+assert(":2: 'class' is a non-portable name [non-portable-name]" in msg)
+assert("    2 | local class = [[fruit]]" in msg)
+assert("      |       ^^^^^ here: use a different name, or use 'pluto_use' to disable this keyword: https://pluto.do/compat" in msg)
+
+msg = wload("-- @pluto_warnings enable-all\nprint([[h]] in [[hello]])\n")
+assert(":2: non-portable operator usage [non-portable-bytecode]" in msg)
+assert("    2 | print([[h]] in [[hello]])" in msg)
+assert("      |             ^^ here: this operator generates bytecode that is incompatible with Lua." in msg)
+
+msg = wload("local a = 1\nswitch a do\ncase 1:\nprint([[Case 1]])\ncase 2:\nprint([[Case 2]])\nend\n")
+assert(":5: possibly unwanted fallthrough [unannotated-fallthrough]" in msg)
+assert("    5 | case 2:" in msg)
+assert("      | ^^^^^^^ here: the case on line 3 flows into this case" in msg)
+assert("      + note: place `--@fallthrough` before this case if this is intended" in msg)
+
+msg = wload("local function add(a, b) <nodiscard>\nreturn a + b\nend\nadd(1, 2)\n")
+assert(":4: discarding return value of function declared '<nodiscard>' [discarded-return]" in msg)
+assert("    4 | add(1, 2)" in msg)
+assert("      | ^^^^^^^^^ here" in msg)

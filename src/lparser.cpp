@@ -1776,7 +1776,7 @@ typedef struct ConsControl {
 static void preassignfield (LexState *ls, expdesc& key) {
   if (key.k == VKSTR) {
     if (ls->constructorfieldsets.top().count(key.u.strval)) {
-      throw_warn(ls, "duplicate table field", luaO_fmt(ls->L, "this overwrites the value assigned to '%s' field earlier", getstr(key.u.strval)), WT_FIELD_SHADOW);
+      throw_warn(ls, "duplicate table field", luaO_fmt(ls->L, "this overwrites the value assigned to field '%s' earlier", getstr(key.u.strval)), WT_FIELD_SHADOW);
       lua_pop(ls->L, 1);
     }
     else
