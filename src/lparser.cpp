@@ -833,7 +833,7 @@ static const char* const common_global_names[] = { PLUTO_COMMON_GLOBAL_NAMES };
 
 
 static int searchvar (FuncState *fs, TString *n, expdesc *var);
-static void checkforshadowing (LexState *ls, FuncState *fs, TString *name, int line, bool check_globals = true, bool check_locals = true) {
+static void checkforshadowing (LexState *ls, FuncState *fs, TString *name, int line) {
   if (!name)
     return;
   const char* n = getstr(name);
@@ -841,39 +841,35 @@ static void checkforshadowing (LexState *ls, FuncState *fs, TString *name, int l
     return;
   FuncState *current_fs = fs;
   while (current_fs != nullptr) {
-    if (check_locals) {
-      expdesc var;
-      if (searchvar(current_fs, name, &var) != -1) {
-        Vardesc* desc = getlocalvardesc(current_fs, var.u.var.vidx);
-        LocVar* local = localdebuginfo(current_fs, var.u.var.vidx);
-        if (local && local->varname == name) { // Got a match.
-          throw_warn(ls,
-            "duplicate local declaration",
-              luaO_fmt(ls->L, "this shadows the initial declaration of '%s' on line %d.", getstr(name), desc->vd.line), line, WT_VAR_SHADOW);
-          ls->L->top.p--; /* pop result of luaO_fmt */
-          return;
-        }
-      }
-    }
-    if (check_globals) {
-      for (const auto& global_name : common_global_names) {
-        if (strcmp(n, global_name) == 0) {
-          throw_warn(ls,
-            "duplicate global declaration",
-              luaO_fmt(ls->L, "this shadows the initial global definition of '%s'", getstr(name)), line, WT_GLOBAL_SHADOW);
-          ls->L->top.p--;
-          return;
-        }
+    expdesc var;
+    if (searchvar(current_fs, name, &var) != -1) {
+      Vardesc* desc = getlocalvardesc(current_fs, var.u.var.vidx);
+      LocVar* local = localdebuginfo(current_fs, var.u.var.vidx);
+      if (local && local->varname == name) { // Got a match.
+        throw_warn(ls,
+          "duplicate local declaration",
+            luaO_fmt(ls->L, "this shadows the initial declaration of '%s' on line %d.", getstr(name), desc->vd.line), line, WT_VAR_SHADOW);
+        ls->L->top.p--; /* pop result of luaO_fmt */
+        return;
       }
     }
     current_fs = current_fs->prev;
+  }
+  for (const auto& global_name : common_global_names) {
+    if (strcmp(n, global_name) == 0) {
+      throw_warn(ls,
+        "duplicate global declaration",
+          luaO_fmt(ls->L, "this shadows the initial global definition of '%s'", getstr(name)), line, WT_GLOBAL_SHADOW);
+      ls->L->top.p--;
+      return;
+    }
   }
 }
 
 
 static void checkforshadowing (LexState *ls, FuncState *fs, const std::unordered_set<TString*>& names, int line) {
   for (auto variable_name : names) {
-    checkforshadowing(ls, fs, variable_name, line, true, false);
+    checkforshadowing(ls, fs, variable_name, line);
   }
 }
 
@@ -882,12 +878,12 @@ static void checkforshadowing (LexState *ls, FuncState *fs, const std::unordered
 ** Create a new variable with the given 'name' and given 'kind'.
 ** Return its index in the function.
 */
-static int new_varkind (LexState* ls, TString* name, lu_byte kind, int line, TypeHint hint = {}, bool check_globals = true, bool used = false) {
+static int new_varkind (LexState* ls, TString* name, lu_byte kind, int line, TypeHint hint = {}, bool used = false) {
   lua_State *L = ls->L;
   FuncState *fs = ls->fs;
   Dyndata *dyd = ls->dyd;
   Vardesc *var;
-  checkforshadowing(ls, fs, name, line, check_globals, true);
+  checkforshadowing(ls, fs, name, line);
   luaM_growvector(L, dyd->actvar.arr, dyd->actvar.n + 1,
              dyd->actvar.size, Vardesc, SHRT_MAX, "variable declarations");
   var = &dyd->actvar.arr[dyd->actvar.n++];
@@ -911,11 +907,11 @@ static int new_varkind (LexState *ls, TString *name, lu_byte kind) {
 ** Create a new local variable with the given 'name' and regular kind.
 */
 static int new_localvar (LexState *ls, TString *name, int line, TypeHint hint = {}, bool used = false) {
-  return new_varkind(ls, name, VDKREG, line, std::move(hint), true, used);
+  return new_varkind(ls, name, VDKREG, line, std::move(hint), used);
 }
 
 static int new_localvar (LexState *ls, TString *name, TypeHint hint = {}, bool used = false) {
-  return new_varkind(ls, name, VDKREG, ls->getLineNumber(), std::move(hint), true, used);
+  return new_varkind(ls, name, VDKREG, ls->getLineNumber(), std::move(hint), used);
 }
 
 
@@ -5654,11 +5650,6 @@ static void localstat (LexState *ls, bool isexport = false) {
       nexps++;
     }
     ls->popContext(ctx);
-    for (auto variable_name : st.variable_names) {
-      if (st.expression_names.find(variable_name) == st.expression_names.end()) { // Not a localization optimization?
-        checkforshadowing(ls, fs, variable_name, line, true, false); // new_localvar already checked for local duplication
-      }
-    }
     var = getlocalvardesc(fs, vidx);  /* actvar array may have been relocated */
   }
   else {
