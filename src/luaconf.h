@@ -891,6 +891,9 @@
 // against Lua if your code is using these macros with Pluto's definitions.
 //#define PLUTO_LUA_LINKABLE
 
+// If defined, Pluto makes a pessimization to for-in loops to allow the 'key' variable to be reassigned for compatibility with Lua 5.4 scripts.
+//#define PLUTO_COMPAT_MUT_LOOP_KEYS
+
 /*
 ** {====================================================================
 ** Pluto Configuration: Infinite Loop Prevention (ILP)
