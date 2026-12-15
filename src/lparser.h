@@ -153,12 +153,13 @@ typedef struct expdesc {
 /* kinds of variables */
 #define VDKREG		0   /* regular local */
 #define RDKCONST	1   /* local constant */
-#define RDKVAVAR	2   /* vararg parameter */
-#define RDKTOCLOSE	3   /* to-be-closed */
-#define RDKCTC		4   /* local compile-time constant */
-#define RDKENUM		5   /* [Pluto] named enum */
-#define GDKREG		6   /* regular global */
-#define GDKCONST	7   /* global constant */
+#define RDKWOW		2   /* [Pluto] warn on write */
+#define RDKVAVAR	3   /* vararg parameter */
+#define RDKTOCLOSE	4   /* to-be-closed */
+#define RDKCTC		5   /* local compile-time constant */
+#define RDKENUM		6   /* [Pluto] named enum */
+#define GDKREG		7   /* regular global */
+#define GDKCONST	8   /* global constant */
 
 /* variables that live in registers */
 #define varinreg(v)	((v)->vd.kind <= RDKTOCLOSE)

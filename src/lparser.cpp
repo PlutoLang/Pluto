@@ -211,18 +211,16 @@ static void throw_warn (LexState *ls, const char *err, const char *here, intptr_
   return throw_warn(ls, err, here, "", line_or_tidx, warningType);
 }
 
-static void throw_warn(LexState *ls, const char* err, const char *here, WarningType warningType) {
+static void throw_warn (LexState *ls, const char* err, const char *here, WarningType warningType) {
   return throw_warn(ls, err, here, "", ls->getLineNumber(), warningType);
 }
 
-static void throw_warn(LexState *ls, const char *err, intptr_t line_or_tidx, WarningType warningType) {
+static void throw_warn(LexState * ls, const char* err, intptr_t line_or_tidx, WarningType warningType) {
   return throw_warn(ls, err, "", "", line_or_tidx, warningType);
 }
 
-#pragma warning(disable : 4068) // unknown pragma
-#pragma clang diagnostic ignored "-Wunused-function"
-static void throw_warn(LexState* ls, const char* err, WarningType warningType) {
-  throw_warn(ls, err, ls->getLineNumber(), warningType);
+static void throw_warn(LexState * ls, const char* err, WarningType warningType) {
+  return throw_warn(ls, err, ls->getLineNumber(), warningType);
 }
 
 
@@ -936,6 +934,9 @@ static void init_var (FuncState *fs, expdesc *e, int vidx) {
 static void check_readonly (LexState *ls, expdesc *e) {
   FuncState *fs = ls->fs;
   TString *varname = NULL;  /* to be set if variable is const */
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+  bool warn = false;
+#endif
   switch (e->k) {
     case VCONST: {
       varname = ls->dyd->actvar.arr[e->u.info].vd.name;
@@ -943,14 +944,22 @@ static void check_readonly (LexState *ls, expdesc *e) {
     }
     case VLOCAL: case VVARGVAR: {
       Vardesc *vardesc = getlocalvardesc(fs, e->u.var.vidx);
-      if (vardesc->vd.kind != VDKREG)  /* not a regular variable? */
+      if (vardesc->vd.kind != VDKREG) {  /* not a regular variable? */
         varname = vardesc->vd.name;
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+        warn = (vardesc->vd.kind == RDKWOW);
+#endif
+      }
       break;
     }
     case VUPVAL: {
       Upvaldesc *up = &fs->f->upvalues[e->u.info];
-      if (up->kind != VDKREG)
+      if (up->kind != VDKREG) {
         varname = up->name;
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+        warn = (up->kind == RDKWOW);
+#endif
+      }
       break;
     }
     case VVARGIND: {
@@ -966,9 +975,16 @@ static void check_readonly (LexState *ls, expdesc *e) {
       lua_assert(e->k == VINDEXI);  /* this one doesn't need any check */
       return;  /* integer index cannot be read-only */
   }
-  if (varname)
+  if (varname) {
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+    if (warn) {
+      throw_warn(ls, "reassignment of for loop control variable is deprecated (removed in Lua 5.5)", WT_DEPRECATED);
+      return;
+    }
+#endif
     luaK_semerror(ls, "attempt to assign to const variable '%s'",
                       getstr(varname));
+  }
 }
 
 
@@ -5071,7 +5087,7 @@ static void fixforjump (FuncState *fs, int pc, int dest, int back) {
 /*
 ** Generate code for a 'for' loop.
 */
-static void forbody (LexState *ls, int base, int line, int nvars, int isgen, tdn_t *nprop, TypeHint *prop) {
+static void forbody (LexState *ls, int base, int line, int nvars, int isgen, tdn_t *nprop, TypeHint *prop, TString *varname) {
   /* forbody -> DO block */
   static const OpCode forprep[2] = {OP_FORPREP, OP_TFORPREP};
   static const OpCode forloop[2] = {OP_FORLOOP, OP_TFORLOOP};
@@ -5084,6 +5100,19 @@ static void forbody (LexState *ls, int base, int line, int nvars, int isgen, tdn
   enterblock(fs, &bl, BlockType::BT_CONTINUE);  /* scope for declared variables */
   adjustlocalvars(ls, nvars);
   luaK_reserveregs(fs, nvars);
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+  if (varname) {
+    const int vidx = fs->nactvar - nvars;
+    Vardesc *vd = getlocalvardesc(fs, vidx);
+    const int mutvidx = new_varkind(ls, varname, RDKWOW);
+    adjustlocalvars(ls, 1);
+    luaK_reserveregs(fs, 1);
+    Vardesc *mutvd = getlocalvardesc(fs, mutvidx);
+    luaK_codeABC(fs, OP_MOVE, mutvd->vd.ridx, vd->vd.ridx, 0);
+  }
+#else
+  UNUSED(varname);
+#endif
   block(ls, nprop, prop);
   leaveblock(fs);  /* end of scope for declared variables */
   fixforjump(fs, prep, luaK_getlabel(fs), 0);
@@ -5103,7 +5132,11 @@ static void fornum (LexState *ls, TString *varname, tdn_t *nprop, TypeHint *prop
   int base = fs->freereg;
   new_localvarliteral(ls, "(for state)");
   new_localvarliteral(ls, "(for state)");
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+  /*int vidx =*/ new_localvarliteral(ls, "(for state)");  /* control variable */
+#else
   new_varkind(ls, varname, RDKCONST);  /* control variable */
+#endif
   checknext(ls, '=');
   exp1(ls);  /* initial value */
   checknext(ls, ',');
@@ -5115,7 +5148,7 @@ static void fornum (LexState *ls, TString *varname, tdn_t *nprop, TypeHint *prop
     luaK_reserveregs(fs, 1);
   }
   adjustlocalvars(ls, 2);  /* start scope for internal variables */
-  forbody(ls, base, line, 1, 0, nprop, prop);
+  forbody(ls, base, line, 1, 0, nprop, prop, varname);
 }
 
 
@@ -5130,7 +5163,11 @@ static void forlist (LexState *ls, TString *indexname, tdn_t *nprop, TypeHint *p
   new_localvarliteral(ls, "(for state)");  /* iterator function */
   new_localvarliteral(ls, "(for state)");  /* state */
   new_localvarliteral(ls, "(for state)");  /* closing var. (after swap) */
+#ifdef PLUTO_COMPAT_MUT_LOOP_KEYS
+  /*int vidx =*/ new_localvarliteral(ls, "(for state)");  /* control variable */
+#else
   new_varkind(ls, indexname, RDKCONST);  /* control variable */
+#endif
   while (testnext(ls, ',')) {
     new_localvar(ls, str_checkname(ls));
     nvars++;
@@ -5141,7 +5178,7 @@ static void forlist (LexState *ls, TString *indexname, tdn_t *nprop, TypeHint *p
   adjustlocalvars(ls, 3);  /* start scope for internal variables */
   marktobeclosed(fs);  /* last internal var. must be closed */
   luaK_checkstack(fs, 2);  /* extra space to call iterator */
-  forbody(ls, base, line, nvars - 3, 1, nprop, prop);
+  forbody(ls, base, line, nvars - 3, 1, nprop, prop, indexname);
 }
 
 
@@ -5172,7 +5209,7 @@ static void forvlist (LexState *ls, tdn_t *nprop, TypeHint *prop) {
   checkforshadowing(ls, fs, name, line);
   getlocalvardesc(fs, vidx)->vd.name = name;
 
-  forbody(ls, base, line, nvars - 3, 1, nprop, prop);
+  forbody(ls, base, line, nvars - 3, 1, nprop, prop, nullptr);
 }
 
 
