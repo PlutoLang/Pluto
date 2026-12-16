@@ -734,7 +734,7 @@ do
   a = 0; for i=1.0, 0.99999, -1 do a=a+1 end; assert(a==1)
 end
 
-do   -- attempt to change the control variable
+if not require"pluto:envconf".mutloopkeys() then   -- attempt to change the control variable
   local st, msg = load "for i = 1, 10 do i = 10 end"
   assert(not st and string.find(msg, "assign to const variable 'i'"))
 

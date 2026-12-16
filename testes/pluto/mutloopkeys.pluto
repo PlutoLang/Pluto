@@ -1,0 +1,49 @@
+print "Testing PLUTO_COMPAT_MUT_LOOP_KEYS."
+
+assert("deprecated" in wcall(|| -> load("for i = 1, 3 do i = 1 end")))
+-- @pluto_warnings disable-deprecated
+
+do
+    local sum = 0
+    for i in { "a", "b", "c" } do
+        sum += i
+        i = 1
+    end
+    assert(sum == 6)
+
+    sum = 0
+    for i, _v in { "a", "b", "c" } do
+        sum += i
+        i = 1
+    end
+    assert(sum == 6)
+
+    sum = 0
+    for i, _v, _s in { "a", "b", "c" } do
+        sum += i
+        i = 1
+    end
+    assert(sum == 6)
+
+    sum = 0
+    for i = 1, 3 do
+        sum += i
+        i = 1
+    end
+    assert(sum == 6)
+end
+do
+    local a <const> = "a" -- take up a vidx but not a ridx
+    local sum = 0
+    for i in { a } do
+        sum += i
+        i = 1
+    end
+    assert(sum == 1)
+    sum = 0
+    for i = 1, 3 do
+        sum += i
+        i = 1
+    end
+    assert(sum == 6)
+end

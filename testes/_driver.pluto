@@ -1,6 +1,7 @@
 io.currentdir(io.part(io.absolute(arg[0]), "parent"))
 
-require"pluto:envconf".coloredoutput(false)
+local envconf = require "pluto:envconf"
+envconf.coloredoutput(false)
 
 dofile("pluto/basic.pluto")
 dofile("pluto/preprocessor.pluto")
@@ -17,6 +18,12 @@ if true then -- ffi test
   io.currentdir("../..")
 end
 
+if envconf.mutloopkeys() then
+  dofile("pluto/mutloopkeys.pluto")
+else
+  print "PLUTO_COMPAT_MUT_LOOP_KEYS is not defined, skipping test."
+end
+
 warn("@off")
 print "--- Lua tests ---"
 
@@ -25,7 +32,9 @@ do
   f()
 end
 
-dofile('db.lua')
+if not envconf.mutloopkeys() then
+  dofile('db.lua')
+end
 _G.t = nil
 assert(dofile('calls.lua') == deep and deep)
 _G.deep = nil
