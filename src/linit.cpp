@@ -66,6 +66,7 @@ static const luaL_Reg stdlibs[] = {
   {PLUTO_WASMLIBNAME, luaopen_wasm},
   {PLUTO_BASE58LIBNAME, luaopen_base58},
   {PLUTO_SOCKETLIBNAME, luaopen_socket},
+  {PLUTO_ENVCONFLIBNAME, luaopen_envconf},
   {NULL, NULL}
 };
 

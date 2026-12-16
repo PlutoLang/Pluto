@@ -140,6 +140,10 @@ LUAMOD_API int (luaopen_base58)(lua_State *L);
 #define PLUTO_SOCKETLIBK (PLUTO_BASE58LIBK << 1)
 LUAMOD_API int (luaopen_socket)(lua_State *L);
 
+#define PLUTO_ENVCONFLIBNAME "envconf"
+#define PLUTO_ENVCONFLIBK (PLUTO_SOCKETLIBK << 1)
+LUAMOD_API int (luaopen_envconf)(lua_State *L);
+
 
 namespace Pluto {
   extern const PreloadedLibrary preloaded_crypto;
@@ -162,6 +166,7 @@ namespace Pluto {
   extern const PreloadedLibrary preloaded_wasm;
   extern const PreloadedLibrary preloaded_base58;
   extern const PreloadedLibrary preloaded_socket;
+  extern const PreloadedLibrary preloaded_envconf;
 
   inline const PreloadedLibrary* const all_preloaded[] = {
     &preloaded_crypto,
@@ -184,6 +189,7 @@ namespace Pluto {
     &preloaded_wasm,
     &preloaded_base58,
     &preloaded_socket,
+    &preloaded_envconf,
   };
 
   extern const ConstexprLibrary constexpr_io;
