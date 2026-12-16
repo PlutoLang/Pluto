@@ -1,9 +1,7 @@
 local function wload(code)
-	local msg = wcall(function()
+	return wcall(function()
 		pcall(load, code)
 	end)
-	msg = msg:gsub("\27%[[%d;]*m", "")
-	return msg
 end
 local msg
 
