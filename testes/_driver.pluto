@@ -1,5 +1,7 @@
 io.currentdir(io.part(io.absolute(arg[0]), "parent"))
 
+require"pluto:envconf".coloredoutput(false)
+
 dofile("pluto/basic.pluto")
 dofile("pluto/preprocessor.pluto")
 dofile("pluto/include.pluto")
