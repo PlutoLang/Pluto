@@ -687,6 +687,7 @@
     <ClCompile Include="src\lopcodes.cpp" />
     <ClCompile Include="src\loslib.cpp" />
     <ClCompile Include="src\lparser.cpp" />
+    <ClCompile Include="src\lenvconf.cpp" />
     <ClCompile Include="src\lregex.cpp" />
     <ClCompile Include="src\lschedulerlib.cpp" />
     <ClCompile Include="src\lsocketlib.cpp" />
