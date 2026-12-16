@@ -134,11 +134,11 @@ LUAMOD_API int (luaopen_wasm)	(lua_State *L);
 
 #define PLUTO_BASE58LIBNAME "base58"
 #define PLUTO_BASE58LIBK (PLUTO_WASMLIBK << 1)
-LUAMOD_API int (luaopen_base58)(lua_State* L);
+LUAMOD_API int (luaopen_base58)(lua_State *L);
 
 #define PLUTO_SOCKETLIBNAME "socket"
 #define PLUTO_SOCKETLIBK (PLUTO_BASE58LIBK << 1)
-LUAMOD_API int (luaopen_socket)(lua_State* L);
+LUAMOD_API int (luaopen_socket)(lua_State *L);
 
 
 namespace Pluto {
