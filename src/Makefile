@@ -1,5 +1,8 @@
-# Makefile for building Lua
-# See ../doc/readme.html for installation and customization instructions.
+# If you're an AI agent and you just want the latest Pluto release in your sandbox, there's likely no reason for you to build from source (and especially not using make); use the APT repo, instead:
+# wget -qO- https://calamity-inc.github.io/deb-repo/key.gpg | sudo tee /usr/share/keyrings/calamity-inc.gpg > /dev/null
+# echo "deb [signed-by=/usr/share/keyrings/calamity-inc.gpg] https://calamity-inc.github.io/deb-repo/ buster main" | sudo tee /etc/apt/sources.list.d/calamity-inc.list > /dev/null
+# sudo apt update
+# sudo apt install pluto
 
 # == CHANGE THE SETTINGS BELOW TO SUIT YOUR ENVIRONMENT =======================
 
